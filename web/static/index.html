@@ -15,7 +15,8 @@
   <!-- Canonical & Bilingual hreflang -->
   <link rel="canonical" href="__CANONICAL_URL__" />
   <link rel="alternate" hreflang="en" href="https://alacranium.com/" />
-  <link rel="alternate" hreflang="es" href="https://alacranium.com/?lang=es" />
+  <link rel="alternate" hreflang="es-MX" href="https://alacranium.com/es" />
+  <link rel="alternate" hreflang="es" href="https://alacranium.com/es" />
   <link rel="alternate" hreflang="x-default" href="https://alacranium.com/" />
 
   <!-- Machine-readable LLM & Agent discovery -->
@@ -53,7 +54,7 @@
     "@context": "https://schema.org",
     "@graph": [
       {
-        "@type": "Organization",
+        "@type": ["Organization", "ProfessionalService"],
         "@id": "https://alacranium.com/#organization",
         "name": "Alacranium",
         "url": "https://alacranium.com/",
@@ -62,7 +63,34 @@
           "url": "https://alacranium.com/assets/favicon.svg"
         },
         "image": "https://alacranium.com/assets/og-cover.png",
-        "description": "Engineering studio building self-hosted Go and Effect TS web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, and high-performance WCAG 2.1 AA web re-architectures.",
+        "description": "Software engineering studio based in Durango, Mexico serving Northern Mexico and global remote teams. Builds self-hosted Go and Effect TS web applications, real-time MCP tools for AI coding agents, SINIIGA livestock and POS systems, and WCAG 2.1 AA web re-architectures.",
+        "address": {
+          "@type": "PostalAddress",
+          "addressLocality": "Durango",
+          "addressRegion": "DGO",
+          "addressCountry": "MX"
+        },
+        "geo": {
+          "@type": "GeoCoordinates",
+          "latitude": 24.0277,
+          "longitude": -104.6532
+        },
+        "areaServed": [
+          { "@type": "State", "name": "Durango, Mexico" },
+          { "@type": "AdministrativeArea", "name": "Comarca Lagunera (Torreon, Gomez Palacio, Lerdo)" },
+          { "@type": "State", "name": "Chihuahua, Mexico" },
+          { "@type": "City", "name": "Monterrey, Nuevo Leon, Mexico" },
+          { "@type": "City", "name": "Saltillo, Coahuila, Mexico" },
+          { "@type": "State", "name": "Sinaloa, Mexico" },
+          { "@type": "Country", "name": "Mexico" }
+        ],
+        "serviceType": [
+          "Custom Web Application Development",
+          "Web Performance & WCAG 2.1 AA Re-Architecture",
+          "AI Agent Tooling & Model Context Protocol (MCP) Integrations",
+          "Point of Sale & SINIIGA Livestock Software",
+          "Self-Hosted Coolify & Pulumi Infrastructure"
+        ],
         "sameAs": [
           "https://github.com/kasec"
         ],
@@ -73,6 +101,7 @@
           "Model Context Protocol (MCP)",
           "Web performance re-architecture",
           "WCAG 2.1 AA accessibility",
+          "SINIIGA cattle inventory PWA",
           "Coolify self-hosted infrastructure",
           "Pulumi TypeScript Infrastructure as Code"
         ],
@@ -80,6 +109,7 @@
           "@type": "ContactPoint",
           "contactType": "sales",
           "url": "https://alacranium.com/#craft",
+          "areaServed": ["MX", "US"],
           "availableLanguage": ["English", "Spanish"]
         }
       },
@@ -263,6 +293,14 @@
             "acceptedAnswer": {
               "@type": "Answer",
               "text": "Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "Where is Alacranium based and which regions do you serve?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Alacranium is based in Durango, Mexico, serving businesses and ranches across Durango, La Laguna (Torreon, Gomez Palacio, Lerdo), Chihuahua, Monterrey, Saltillo, Sinaloa, and Northern Mexico, as well as remote engineering teams worldwide in English and Spanish."
             }
           }
         ]
@@ -623,7 +661,7 @@
         <div class="craft-split">
           <div class="craft-copy">
             <h2 id="craft-heading" class="section-heading" data-i18n="craftHeading">Ready to build something fast</h2>
-            <p class="section-lead" data-i18n="craftLead">Whether you need a custom internal tool, an AI agent workflow, or a performance re-architecture of a slow legacy web app, we build production systems you own completely.</p>
+            <p class="section-lead" data-i18n="craftLead">From Durango and Northern Mexico to remote teams worldwide, we build custom web apps, AI agent workflows, and fast legacy re-architectures you own completely.</p>
             <button type="button" id="open-contact-cta" class="primary-cta-btn" data-i18n="craftCta">Start a conversation</button>
           </div>
 
@@ -662,6 +700,10 @@
               <summary data-i18n="faq4Q">How are Alacranium services deployed and monitored?</summary>
               <p data-i18n="faq4A">Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com.</p>
             </details>
+            <details class="faq-item" name="alacranium-faq">
+              <summary data-i18n="faq5Q">Where is Alacranium based and which regions do you serve?</summary>
+              <p data-i18n="faq5A">Alacranium is based in Durango, Mexico, serving businesses and ranches across Durango, La Laguna (Torreon, Gomez Palacio, Lerdo), Chihuahua, Monterrey, Saltillo, Sinaloa, and Northern Mexico, as well as remote engineering teams worldwide in English and Spanish.</p>
+            </details>
           </div>
         </div>
       </section>
@@ -675,7 +717,7 @@
             </svg>
             <span class="footer-brand-name">Alacranium</span>
             <span class="footer-sep" aria-hidden="true">/</span>
-            <span class="footer-domain">alacranium.com</span>
+            <span class="footer-domain">Durango, MX · alacranium.com</span>
           </div>
 
           <div class="footer-controls">

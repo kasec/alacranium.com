@@ -421,16 +421,16 @@ func NewHandler(cfg Config) http.Handler {
 
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		cleanPath := path.Clean("/" + r.URL.Path)
-		if cleanPath == "/" || cleanPath == "/index.html" {
+		if cleanPath == "/" || cleanPath == "/index.html" || cleanPath == "/es" {
 			// Markdown for Agents: serve llms.txt directly when an AI agent requests text/markdown or ?format=md
 			if strings.EqualFold(r.URL.Query().Get("format"), "md") || prefersMarkdown(r.Header.Get("Accept")) {
-				bots.observe(r, "/", "markdown")
+				bots.observe(r, cleanPath, "markdown")
 				w.Header().Add("Vary", "Accept")
 				serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
 				return
 			}
-			bots.observe(r, "/", "html")
-			serveIndex(w, r, fileFS, cfg)
+			bots.observe(r, cleanPath, "html")
+			serveIndex(w, r, fileFS, cfg, cleanPath == "/es")
 			return
 		}
 
@@ -505,7 +505,7 @@ func prefersMarkdown(accept string) bool {
 	return mdQ > 0 && mdQ >= htmlQ
 }
 
-func serveIndex(w http.ResponseWriter, r *http.Request, fileFS fs.FS, cfg Config) {
+func serveIndex(w http.ResponseWriter, r *http.Request, fileFS fs.FS, cfg Config, forceES bool) {
 	raw, err := fs.ReadFile(fileFS, "index.html")
 	if err != nil {
 		http.Error(w, "index.html not found", http.StatusInternalServerError)
@@ -513,19 +513,19 @@ func serveIndex(w http.ResponseWriter, r *http.Request, fileFS fs.FS, cfg Config
 	}
 
 	version := html.EscapeString(cfg.Version)
-	isES := strings.EqualFold(r.URL.Query().Get("lang"), "es")
+	isES := forceES || strings.EqualFold(r.URL.Query().Get("lang"), "es")
 
 	htmlLang := "en"
 	canonicalURL := "https://alacranium.com/"
-	metaTitle := "Alacranium - Engineering Studio &amp; Live Systems"
-	metaDesc := "Alacranium builds fast, self-hosted Go and Effect TS software, real-time MCP AI developer tools, and WCAG 2.1 AA web re-architectures."
+	metaTitle := "Alacranium - Software Engineering Studio in Durango, Mexico &amp; Live Systems"
+	metaDesc := "Software engineering studio based in Durango, Mexico serving Northern Mexico and global teams. Self-hosted Go and Effect TS apps, real-time MCP AI tools, and WCAG 2.1 AA web re-architectures."
 	ogLocale := "en_US"
 	ogLocaleAlt := "es_MX"
 	if isES {
-		htmlLang = "es"
-		canonicalURL = "https://alacranium.com/?lang=es"
-		metaTitle = "Alacranium - Estudio de Ingenieria y Sistemas en Vivo"
-		metaDesc = "Alacranium construye software autoalojado en Go y Effect TS, herramientas MCP en tiempo real para agentes de IA y re-arquitecturas web WCAG 2.1 AA."
+		htmlLang = "es-MX"
+		canonicalURL = "https://alacranium.com/es"
+		metaTitle = "Alacranium - Estudio de Ingenieria de Software en Durango y Norte de Mexico"
+		metaDesc = "Estudio de ingenieria de software en Durango, Mexico. Desarrollamos apps web rapidas en Go y Effect TS, herramientas MCP para agentes de IA, punto de venta, apps ganaderas SINIIGA y re-arquitecturas web para el Norte de Mexico y clientes remotos."
 		ogLocale = "es_MX"
 		ogLocaleAlt = "en_US"
 	}

@@ -356,14 +356,19 @@ func TestSEOAndAgentEndpoints(t *testing.T) {
 		t.Fatalf("expected Link discovery header, got %q", link)
 	}
 
-	// Bilingual ?lang=es server-side SEO meta stamping
-	reqES := httptest.NewRequest(http.MethodGet, "/?lang=es", nil)
-	recES := httptest.NewRecorder()
-	h.ServeHTTP(recES, reqES)
-	bodyES := recES.Body.String()
-	for _, want := range []string{`lang="es"`, `https://alacranium.com/?lang=es`, `Estudio de Ingenieria`, `es_MX`} {
-		if !strings.Contains(bodyES, want) {
-			t.Fatalf("expected Spanish SEO meta %q in %s", want, bodyES)
+	// Bilingual /es and ?lang=es server-side regional SEO meta stamping (Durango & Northern Mexico)
+	for _, esPath := range []string{"/es", "/?lang=es"} {
+		reqES := httptest.NewRequest(http.MethodGet, esPath, nil)
+		recES := httptest.NewRecorder()
+		h.ServeHTTP(recES, reqES)
+		if recES.Code != http.StatusOK {
+			t.Fatalf("%s: expected 200, got %d", esPath, recES.Code)
+		}
+		bodyES := recES.Body.String()
+		for _, want := range []string{`lang="es-MX"`, `https://alacranium.com/es`, `Durango`, `Norte de Mexico`, `es_MX`} {
+			if !strings.Contains(bodyES, want) {
+				t.Fatalf("%s: expected Spanish regional SEO meta %q in %s", esPath, want, bodyES)
+			}
 		}
 	}
 }

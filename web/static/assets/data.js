@@ -5,7 +5,7 @@
 
 export const COPY = {
   en: {
-    pageTitle: 'Alacranium - Engineering Studio & Live Systems',
+    pageTitle: 'Alacranium - Software Engineering Studio in Durango, Mexico & Live Systems',
     skipToPortfolio: 'Skip to live portfolio',
     navProjects: 'Projects',
     navContact: 'Start a project',
@@ -33,7 +33,7 @@ export const COPY = {
     specLabelVps: 'Host footprint',
     specLabelA11y: 'Accessibility target',
     craftHeading: 'Ready to build something fast',
-    craftLead: 'Whether you need a custom internal tool, an AI agent workflow, or a performance re-architecture of a slow legacy web app, we build production systems you own completely.',
+    craftLead: 'From Durango and Northern Mexico to remote teams worldwide, we build custom web apps, AI agent workflows, and fast legacy re-architectures you own completely.',
     craftCta: 'Start a conversation',
     pillar1Title: 'Server-first architecture',
     pillar1Body: 'Go single binaries and Effect TS services streaming HTML fragments over SSE keep runtime memory small and cold loads immediate.',
@@ -50,6 +50,8 @@ export const COPY = {
     faq3A: 'Designobo (design.alacranium.com) exposes a native Model Context Protocol (MCP) server over SSE so agents like Claude Code, Cursor, and Windsurf can generate, edit, and animate live UI screens in real time.',
     faq4Q: 'How are Alacranium services deployed and monitored?',
     faq4A: 'Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com.',
+    faq5Q: 'Where is Alacranium based and which regions do you serve?',
+    faq5A: 'Alacranium is based in Durango, Mexico, serving businesses and ranches across Durango, La Laguna (Torreon, Gomez Palacio, Lerdo), Chihuahua, Monterrey, Saltillo, Sinaloa, and Northern Mexico, as well as remote engineering teams worldwide in English and Spanish.',
     themeLight: 'Daylight studio',
     themeDark: 'Obsidian studio',
     switchLangFooter: 'Ver en Espanol',
@@ -104,7 +106,7 @@ export const COPY = {
     },
   },
   es: {
-    pageTitle: 'Alacranium - Estudio de Ingenieria y Sistemas en Vivo',
+    pageTitle: 'Alacranium - Estudio de Ingenieria de Software en Durango y Norte de Mexico',
     skipToPortfolio: 'Ir al portafolio en vivo',
     navProjects: 'Proyectos',
     navContact: 'Iniciar proyecto',
@@ -132,7 +134,7 @@ export const COPY = {
     specLabelVps: 'Huella del servidor',
     specLabelA11y: 'Meta de accesibilidad',
     craftHeading: 'Listo para construir algo veloz',
-    craftLead: 'Ya sea una herramienta interna a medida, un flujo para agentes de IA o la re-arquitectura de una plataforma lenta, construimos sistemas que te pertenecen por completo.',
+    craftLead: 'Desde Durango y el Norte de Mexico hasta equipos remotos en todo el mundo, construimos apps a medida, flujos para agentes de IA y re-arquitecturas veloces que te pertenecen por completo.',
     craftCta: 'Iniciar conversacion',
     pillar1Title: 'Arquitectura centrada en el servidor',
     pillar1Body: 'Binarios unicos en Go y servicios Effect TS que transmiten fragmentos HTML por SSE mantienen la memoria baja y la carga inmediata.',
@@ -149,6 +151,8 @@ export const COPY = {
     faq3A: 'Designobo (design.alacranium.com) expone un servidor nativo Model Context Protocol (MCP) sobre SSE para que agentes como Claude Code, Cursor y Windsurf creen, editen y animen pantallas UI en vivo.',
     faq4Q: 'Como se despliegan y monitorean los servicios de Alacranium?',
     faq4A: 'Cada servicio se define de forma declarativa en Pulumi TypeScript, se valida y compila en GitHub Actions hacia GHCR, se despliega en Coolify detras de Cloudflare Edge con pruebas /health y se mide en pulse.alacranium.com.',
+    faq5Q: 'Donde opera Alacranium y que regiones atiende?',
+    faq5A: 'Alacranium opera desde Durango, Mexico, atendiendo empresas y ranchos en Durango, La Laguna (Torreon, Gomez Palacio, Lerdo), Chihuahua, Monterrey, Saltillo, Sinaloa y todo el Norte de Mexico, ademas de equipos remotos internacionales en espanol e ingles.',
     themeLight: 'Modo estudio claro',
     themeDark: 'Modo obsidiana',
     switchLangFooter: 'View in English',

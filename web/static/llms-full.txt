@@ -1,14 +1,16 @@
 # Alacranium — Complete Technical Knowledge Base (llms-full.txt)
 
-> Alacranium (https://alacranium.com) is an engineering studio and self-hosted software organization building fast Go and Effect TS web systems, real-time MCP developer tools for AI coding agents, WCAG 2.1 AA web performance re-architectures, and declarative Coolify + Pulumi TypeScript infrastructure. Available in English (https://alacranium.com/) and Spanish (https://alacranium.com/?lang=es).
+> Alacranium (https://alacranium.com) is a software engineering studio and self-hosted software organization based in Durango, Mexico, serving Northern Mexico (Durango, Torreón / La Laguna, Chihuahua, Monterrey, Saltillo, Sinaloa) and international remote teams. We build fast Go and Effect TS web systems, real-time MCP developer tools for AI coding agents, offline-first SINIIGA cattle and retail POS systems, WCAG 2.1 AA web performance re-architectures, and declarative Coolify + Pulumi TypeScript infrastructure. Available in English (https://alacranium.com/) and Mexican Spanish (https://alacranium.com/es).
 
 ---
 
 ## 1. Organization Summary
 
 - **Name:** Alacranium
-- **Canonical URL:** https://alacranium.com
-- **Languages:** English (`en`), Spanish (`es`)
+- **Canonical URL:** https://alacranium.com (Español MX: https://alacranium.com/es)
+- **Location:** Durango, DGO, Mexico
+- **Service Area:** Durango, Comarca Lagunera (Torreón, Gómez Palacio, Lerdo), Chihuahua, Monterrey (Nuevo León), Saltillo (Coahuila), Sinaloa, Northern Mexico, nationwide Mexico, and remote engineering clients worldwide
+- **Languages:** English (`en`), Spanish (`es-MX`)
 - **Engineering Focus:**
   1. **Custom Self-Hosted Web Applications & Internal Tools:** Single-binary Go (`net/http`, `//go:embed`) and typed Effect TS applications with tiny memory footprints (typically 128 MB RAM cap per Go service) and zero framework bloat.
   2. **AI Agent Tooling & MCP Integrations:** Native Model Context Protocol (MCP) servers streaming live HTML/UI updates over SSE behind Cloudflare Tunnel with Bearer-token API auth and Cloudflare Access UI policies.
@@ -142,5 +144,8 @@ Designobo (https://design.alacranium.com) exposes a native Model Context Protoco
 ### How does Alacranium deploy and host production applications?
 Every service is defined declaratively in Pulumi TypeScript, verified and built in GitHub Actions into a private GHCR container image, and deployed onto Coolify behind Cloudflare Edge with zero-downtime `/health` checks and first-party Umami telemetry.
 
+### Where is Alacranium based and which regions do you serve?
+Alacranium is based in Durango, Mexico, serving businesses, ranches, and engineering teams across Durango, Comarca Lagunera (Torreón, Gómez Palacio, Lerdo), Chihuahua, Monterrey, Saltillo, Sinaloa, and Northern Mexico, as well as remote clients worldwide in English and Spanish.
+
 ### How can I start a project with Alacranium?
-Visit https://alacranium.com and open the "Start a project" dialog (available in English and Spanish) to send your project scope directly to the Alacranium engineering team.
+Visit https://alacranium.com (English) or https://alacranium.com/es (Español) and open the "Start a project" dialog to send your project scope directly to the Alacranium engineering team.

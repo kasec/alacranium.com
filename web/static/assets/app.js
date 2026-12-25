@@ -9,7 +9,7 @@ const DEV_DATA_MODE = params.get('data'); // ?data=worst enables /break-ui dev-o
 const reducedMotionQuery = window.matchMedia('(prefers-reduced-motion: reduce)');
 const finePointerQuery = window.matchMedia('(hover: hover) and (pointer: fine)');
 
-let currentLang = params.get('lang') === 'es' ? 'es' : 'en';
+let currentLang = (window.location.pathname === '/es' || window.location.pathname.startsWith('/es/') || params.get('lang') === 'es') ? 'es' : 'en';
 let currentFilter = 'all';
 let currentNode = 'clients';
 let currentDataFixture = DEV_DATA_MODE || 'demo'; // demo | worst | one | empty

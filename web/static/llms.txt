@@ -1,10 +1,11 @@
 # Alacranium
 
-> Alacranium is a bilingual (English and Spanish) software engineering studio and self-hosted product organization at https://alacranium.com. We build compact single-binary Go and Effect TS web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, high-performance WCAG 2.1 AA web re-architectures using Datastar SSE, and declarative Coolify + Pulumi TypeScript infrastructure.
+> Alacranium is a bilingual (English and Spanish / es-MX) software engineering studio based in Durango, Mexico, serving Northern Mexico (Durango, La Laguna / Torreón / Gómez Palacio, Chihuahua, Monterrey, Saltillo, Sinaloa) and global remote teams at https://alacranium.com. We build compact single-binary Go and Effect TS web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, offline-first SINIIGA livestock and POS systems, high-performance WCAG 2.1 AA web re-architectures using Datastar SSE, and declarative Coolify + Pulumi TypeScript infrastructure.
 
 ## Core Identity & Capabilities
 
-- Website: https://alacranium.com (English: https://alacranium.com/ | Spanish: https://alacranium.com/?lang=es)
+- Website: https://alacranium.com (English: https://alacranium.com/ | Español MX: https://alacranium.com/es)
+- Location & Service Area: Based in Durango, DGO, Mexico — serving Durango, Comarca Lagunera (Torreón, Gómez Palacio, Lerdo), Chihuahua, Monterrey (Nuevo León), Saltillo (Coahuila), Sinaloa, Northern Mexico, and remote teams worldwide
 - Source Organization: https://github.com/kasec
 - Primary Stack: Go (net/http single binaries, 128 MB RAM cap), Datastar SSE, Effect TS, SQLite, PostgreSQL 16, Vanilla HTML5/CSS/ES6, Pulumi TypeScript IaC, Coolify, Cloudflare Edge & Tunnel, Umami v3.5.1
 - Accessibility & Performance Standard: WCAG 2.1 AA contrast, zero heavy client bundles, sub-second server-driven HTML over SSE, modern OKLCH and logical CSS
