@@ -14,6 +14,29 @@ let currentFilter = 'all';
 let currentNode = 'clients';
 let currentDataFixture = DEV_DATA_MODE || 'demo'; // demo | worst | one | empty
 let activeProjectId = null;
+let contactToken = '';
+
+function trackEvent(eventName, props = {}) {
+  try {
+    if (window.umami && typeof window.umami.track === 'function') {
+      window.umami.track(eventName, props);
+    }
+  } catch {
+    // Telemetry is strictly best-effort and never interrupts UX
+  }
+}
+
+async function fetchContactToken() {
+  try {
+    const res = await fetch('/api/contact/token', { cache: 'no-store' });
+    if (!res.ok) return '';
+    const data = await res.json();
+    contactToken = data.token || '';
+    return contactToken;
+  } catch {
+    return '';
+  }
+}
 
 // Scroll & pointer state for reversible 2.5D parallax
 let targetP = FORCED_P ?? 0;
@@ -520,10 +543,11 @@ function setFilter(nextFilter) {
   document.querySelectorAll('.filter-tab').forEach((tab) => {
     tab.setAttribute('aria-selected', tab.dataset.filter === nextFilter ? 'true' : 'false');
   });
+  trackEvent('portfolio-filter', { filter: nextFilter });
   renderProjects();
 }
 
-function renderArchInspector(nodeKey) {
+function renderArchInspector(nodeKey, fromUser = false) {
   currentNode = ARCH_NODES[nodeKey] ? nodeKey : 'clients';
   const data = ARCH_NODES[currentNode][currentLang];
   const panel = document.getElementById('arch-inspector');
@@ -531,6 +555,9 @@ function renderArchInspector(nodeKey) {
   document.querySelectorAll('.arch-node').forEach((n) => {
     n.setAttribute('aria-pressed', n.dataset.node === currentNode ? 'true' : 'false');
   });
+  if (fromUser) {
+    trackEvent('arch-node-select', { node: currentNode });
+  }
 
   panel.textContent = '';
   const h = document.createElement('h3');
@@ -634,6 +661,7 @@ function populateProjectDialog(id) {
 
 function openProjectDialog(id) {
   populateProjectDialog(id);
+  trackEvent('project-inspect', { id });
   if (!projectDialog.open) {
     projectDialog.showModal();
   }
@@ -650,6 +678,9 @@ function stepProjectDialog(dir) {
 }
 
 function openContactDialog() {
+  trackEvent('contact-open');
+  contactToken = '';
+  fetchContactToken();
   if (!contactDialog.open) {
     contactDialog.showModal();
   }
@@ -688,11 +719,16 @@ contactForm.addEventListener('submit', async (e) => {
   contactStatus.removeAttribute('data-tone');
 
   const formData = new FormData(contactForm);
+  if (!contactToken) {
+    await fetchContactToken();
+  }
   const payload = {
     name: String(formData.get('name') || '').trim(),
     email: String(formData.get('email') || '').trim(),
     project: String(formData.get('project') || ''),
     message: String(formData.get('message') || '').trim(),
+    website: String(formData.get('website') || ''),
+    token: contactToken,
     lang: currentLang,
   };
 
@@ -720,15 +756,21 @@ contactForm.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
+      trackEvent('contact-submit', { scope: payload.project, status: String(res.status) });
       if (data.errors) setFieldErrors(data.errors);
       if (data.message) {
         contactStatus.textContent = data.message;
         contactStatus.dataset.tone = 'err';
       }
+      // Refresh single-use token if the previous one was rejected or consumed
+      fetchContactToken();
     } else {
+      trackEvent('contact-submit', { scope: payload.project, status: 'ok' });
       contactStatus.textContent = data.message;
       contactStatus.dataset.tone = 'ok';
       contactForm.reset();
+      contactToken = '';
+      fetchContactToken();
     }
   } catch {
     contactStatus.textContent = dict.contactNetworkErr;
@@ -874,19 +916,27 @@ async function boot() {
 
   // Wire controls
   document.querySelectorAll('[data-lang-btn]').forEach((btn) => {
-    btn.addEventListener('click', () => applyLanguage(btn.dataset.langBtn));
+    btn.addEventListener('click', () => {
+      applyLanguage(btn.dataset.langBtn);
+      trackEvent('lang-switch', { lang: btn.dataset.langBtn });
+    });
   });
   document.getElementById('footer-lang-toggle')?.addEventListener('click', () => {
-    applyLanguage(currentLang === 'en' ? 'es' : 'en');
+    const next = currentLang === 'en' ? 'es' : 'en';
+    applyLanguage(next);
+    trackEvent('lang-switch', { lang: next });
   });
-  document.getElementById('theme-toggle')?.addEventListener('click', toggleTheme);
+  document.getElementById('theme-toggle')?.addEventListener('click', () => {
+    toggleTheme();
+    trackEvent('theme-toggle', { theme: document.documentElement.dataset.theme });
+  });
 
   document.querySelectorAll('.filter-tab').forEach((tab) => {
     tab.addEventListener('click', () => setFilter(tab.dataset.filter));
   });
 
   document.querySelectorAll('.arch-node').forEach((node) => {
-    const activate = () => renderArchInspector(node.dataset.node);
+    const activate = () => renderArchInspector(node.dataset.node, true);
     node.addEventListener('click', activate);
     node.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -894,6 +944,12 @@ async function boot() {
         activate();
       }
     });
+  });
+
+  document.getElementById('project-dialog-link')?.addEventListener('click', () => {
+    if (activeProjectId) {
+      trackEvent('project-visit', { id: activeProjectId });
+    }
   });
 
   document.getElementById('open-contact-header')?.addEventListener('click', openContactDialog);

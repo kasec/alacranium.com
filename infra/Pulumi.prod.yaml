@@ -1,8 +1,9 @@
 config:
   alacranium-landing-infra:serverUuid: ty1t7svo5wcrak9zwhqumrmh
-  alacranium-landing-infra:domain: http://alacranium.com
+  alacranium-landing-infra:domain: https://alacranium.com
   alacranium-landing-infra:dockerImage: ghcr.io/kasec/alacranium.com
   alacranium-landing-infra:imageTag: latest
   alacranium-landing-infra:memoryLimit: 128m
-  alacranium-landing-infra:deployRevision: initial
+  alacranium-landing-infra:deployRevision: anti-bot-pulse-1
   alacranium-landing-infra:triggerDeploy: "true"
+encryptionsalt: v1:GZEkpWnMK5k=:v1:BrMOYmh1w3qDuGaQ:W4CtWQ2E2ckaXzWXtwMc7fYrM2oa0w==

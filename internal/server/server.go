@@ -2,25 +2,41 @@ package server
 
 import (
 	"bytes"
+	"context"
+	"crypto/hmac"
+	"crypto/rand"
+	"crypto/sha256"
+	"encoding/hex"
 	"encoding/json"
 	"html"
 	"io/fs"
 	"log/slog"
+	"net"
 	"net/http"
 	"os"
 	"path"
+	"path/filepath"
+	"strconv"
 	"strings"
+	"sync"
 	"time"
 )
 
 // Config configures the Alacranium landing page HTTP handler.
 type Config struct {
-	Version        string
-	BaseURL        string
-	UmamiWebsiteID string
-	StaticFS       fs.FS
-	StaticDir      string // Optional disk override for local hot-reload
-	Logger         *slog.Logger
+	Version            string
+	BaseURL            string
+	UmamiWebsiteID     string
+	StaticFS           fs.FS
+	StaticDir          string // Optional disk override for local hot-reload
+	ContactSecret      string // HMAC secret for anti-bot form tokens (ephemeral random if empty)
+	ContactStoragePath string // Optional JSONL path for persisted inquiries (e.g. /data/inquiries.jsonl)
+	ContactWebhookURL  string // Optional webhook URL for real-time inquiry alerts
+	MinFormDwell       time.Duration
+	DisableMinDwell    bool // Test helper to bypass dwell delay in fast unit tests
+	RateLimitMax       int  // Max POST /api/contact per IP per window (default 5)
+	RateLimitWindow    time.Duration
+	Logger             *slog.Logger
 }
 
 // ContactRequest represents an inquiry submitted via the native <dialog> form.
@@ -30,6 +46,8 @@ type ContactRequest struct {
 	Project string `json:"project"`
 	Message string `json:"message"`
 	Lang    string `json:"lang"`
+	Website string `json:"website"` // Honeypot field — must stay empty
+	Token   string `json:"token"`   // Server-signed one-time dwell token from GET /api/contact/token
 }
 
 // ContactResponse is returned by POST /api/contact.
@@ -37,6 +55,237 @@ type ContactResponse struct {
 	OK      bool              `json:"ok"`
 	Message string            `json:"message,omitempty"`
 	Errors  map[string]string `json:"errors,omitempty"`
+}
+
+type storedInquiry struct {
+	ReceivedAt string `json:"received_at"`
+	Name       string `json:"name"`
+	Email      string `json:"email"`
+	Project    string `json:"project"`
+	Message    string `json:"message"`
+	Lang       string `json:"lang"`
+	ClientIP   string `json:"client_ip"`
+}
+
+type contactGuard struct {
+	mu           sync.Mutex
+	secret       []byte
+	minDwell     time.Duration
+	maxAge       time.Duration
+	rateMax      int
+	rateWindow   time.Duration
+	tokenMax     int
+	usedNonces   map[string]time.Time
+	postHits     map[string][]time.Time
+	tokenHits    map[string][]time.Time
+	globalHits   []time.Time
+	allowedHosts map[string]bool
+	fileMu       sync.Mutex
+}
+
+func newContactGuard(cfg Config) *contactGuard {
+	secret := []byte(strings.TrimSpace(cfg.ContactSecret))
+	if len(secret) < 16 {
+		buf := make([]byte, 32)
+		_, _ = rand.Read(buf)
+		secret = buf
+	}
+
+	minDwell := cfg.MinFormDwell
+	if !cfg.DisableMinDwell && minDwell == 0 {
+		minDwell = 2 * time.Second
+	}
+	rateMax := cfg.RateLimitMax
+	if rateMax <= 0 {
+		rateMax = 5
+	}
+	rateWindow := cfg.RateLimitWindow
+	if rateWindow <= 0 {
+		rateWindow = 15 * time.Minute
+	}
+
+	allowed := map[string]bool{
+		"alacranium.com":     true,
+		"www.alacranium.com": true,
+		"localhost":          true,
+		"127.0.0.1":          true,
+	}
+	if cfg.BaseURL != "" {
+		host := strings.TrimPrefix(strings.TrimPrefix(cfg.BaseURL, "https://"), "http://")
+		if idx := strings.IndexByte(host, '/'); idx >= 0 {
+			host = host[:idx]
+		}
+		if h, _, err := net.SplitHostPort(host); err == nil {
+			host = h
+		}
+		if host != "" {
+			allowed[strings.ToLower(host)] = true
+		}
+	}
+
+	return &contactGuard{
+		secret:       secret,
+		minDwell:     minDwell,
+		maxAge:       2 * time.Hour,
+		rateMax:      rateMax,
+		rateWindow:   rateWindow,
+		tokenMax:     30,
+		usedNonces:   make(map[string]time.Time),
+		postHits:     make(map[string][]time.Time),
+		tokenHits:    make(map[string][]time.Time),
+		allowedHosts: allowed,
+	}
+}
+
+func (g *contactGuard) issueToken(now time.Time) string {
+	nonceBytes := make([]byte, 12)
+	_, _ = rand.Read(nonceBytes)
+	ts := strconv.FormatInt(now.Unix(), 10)
+	nonce := hex.EncodeToString(nonceBytes)
+	payload := ts + "." + nonce
+	sig := g.sign(payload)
+	return payload + "." + sig
+}
+
+func (g *contactGuard) verifyAndConsumeToken(token string, now time.Time) (ok bool, reason string) {
+	parts := strings.Split(token, ".")
+	if len(parts) != 3 {
+		return false, "malformed"
+	}
+	tsStr, nonce, sigHex := parts[0], parts[1], parts[2]
+	if len(nonce) < 12 || len(sigHex) != 64 {
+		return false, "malformed"
+	}
+	expected := g.sign(tsStr + "." + nonce)
+	if !hmac.Equal([]byte(sigHex), []byte(expected)) {
+		return false, "invalid_signature"
+	}
+
+	issuedSec, err := strconv.ParseInt(tsStr, 10, 64)
+	if err != nil {
+		return false, "bad_timestamp"
+	}
+	age := now.Sub(time.Unix(issuedSec, 0))
+	if age < g.minDwell {
+		return false, "too_fast"
+	}
+	if age > g.maxAge {
+		return false, "expired"
+	}
+
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	// Prune expired nonces opportunistically
+	if len(g.usedNonces) > 512 {
+		cutoff := now.Add(-g.maxAge)
+		for k, exp := range g.usedNonces {
+			if exp.Before(cutoff) {
+				delete(g.usedNonces, k)
+			}
+		}
+	}
+	if _, replayed := g.usedNonces[nonce]; replayed {
+		return false, "replayed"
+	}
+	g.usedNonces[nonce] = now
+	return true, ""
+}
+
+func (g *contactGuard) sign(payload string) string {
+	mac := hmac.New(sha256.New, g.secret)
+	mac.Write([]byte(payload))
+	return hex.EncodeToString(mac.Sum(nil))
+}
+
+func (g *contactGuard) allowPost(ip string, now time.Time) (allowed bool, retryAfterSec int) {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+
+	cutoff := now.Add(-g.rateWindow)
+
+	// Global burst protection (60 inquiries / 15m across all IPs)
+	g.globalHits = pruneTimes(g.globalHits, cutoff)
+	if len(g.globalHits) >= 60 {
+		wait := int(g.globalHits[0].Add(g.rateWindow).Sub(now).Seconds()) + 1
+		return false, max(wait, 30)
+	}
+
+	// Per-IP sliding window
+	hits := pruneTimes(g.postHits[ip], cutoff)
+	if len(hits) >= g.rateMax {
+		g.postHits[ip] = hits
+		wait := int(hits[0].Add(g.rateWindow).Sub(now).Seconds()) + 1
+		return false, max(wait, 10)
+	}
+	g.postHits[ip] = append(hits, now)
+	g.globalHits = append(g.globalHits, now)
+	return true, 0
+}
+
+func (g *contactGuard) allowToken(ip string, now time.Time) bool {
+	g.mu.Lock()
+	defer g.mu.Unlock()
+	cutoff := now.Add(-g.rateWindow)
+	hits := pruneTimes(g.tokenHits[ip], cutoff)
+	if len(hits) >= g.tokenMax {
+		g.tokenHits[ip] = hits
+		return false
+	}
+	g.tokenHits[ip] = append(hits, now)
+	return true
+}
+
+func (g *contactGuard) isSameOrigin(r *http.Request) bool {
+	if sfs := strings.ToLower(strings.TrimSpace(r.Header.Get("Sec-Fetch-Site"))); sfs != "" {
+		if sfs != "same-origin" && sfs != "same-site" && sfs != "none" {
+			return false
+		}
+	}
+	origin := strings.TrimSpace(r.Header.Get("Origin"))
+	if origin == "" {
+		return true
+	}
+	host := strings.TrimPrefix(strings.TrimPrefix(origin, "https://"), "http://")
+	if idx := strings.IndexByte(host, '/'); idx >= 0 {
+		host = host[:idx]
+	}
+	if h, _, err := net.SplitHostPort(host); err == nil {
+		host = h
+	}
+	host = strings.ToLower(host)
+	if g.allowedHosts[host] {
+		return true
+	}
+	reqHost := r.Host
+	if h, _, err := net.SplitHostPort(reqHost); err == nil {
+		reqHost = h
+	}
+	return host != "" && host == strings.ToLower(reqHost)
+}
+
+func pruneTimes(list []time.Time, cutoff time.Time) []time.Time {
+	keep := list[:0]
+	for _, t := range list {
+		if t.After(cutoff) {
+			keep = append(keep, t)
+		}
+	}
+	return keep
+}
+
+func clientIP(r *http.Request) string {
+	// Trust Cloudflare's edge-validated header first; never trust raw X-Forwarded-For.
+	if cf := strings.TrimSpace(r.Header.Get("CF-Connecting-IP")); cf != "" {
+		if ip := net.ParseIP(cf); ip != nil {
+			return ip.String()
+		}
+	}
+	host, _, err := net.SplitHostPort(r.RemoteAddr)
+	if err == nil && host != "" {
+		return host
+	}
+	return r.RemoteAddr
 }
 
 // NewHandler constructs the HTTP handler for the Alacranium landing page.
@@ -59,21 +308,45 @@ func NewHandler(cfg Config) http.Handler {
 		fileFS = sub
 	}
 
+	guard := newContactGuard(cfg)
 	fileServer := http.FileServer(http.FS(fileFS))
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
-		_ = json.NewEncoder(w).Encode(map[string]string{
-			"status":  "ok",
-			"service": "alacranium-landing",
-			"version": cfg.Version,
+		_ = json.NewEncoder(w).Encode(map[string]any{
+			"status":            "ok",
+			"service":           "alacranium-landing",
+			"version":           cfg.Version,
+			"telemetry_enabled": strings.TrimSpace(cfg.UmamiWebsiteID) != "",
+			"storage_enabled":   strings.TrimSpace(cfg.ContactStoragePath) != "",
 		})
 	})
 
+	mux.HandleFunc("GET /api/contact/token", func(w http.ResponseWriter, r *http.Request) {
+		w.Header().Set("Content-Type", "application/json; charset=utf-8")
+		w.Header().Set("Cache-Control", "no-store")
+
+		if !guard.isSameOrigin(r) {
+			w.WriteHeader(http.StatusForbidden)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "forbidden_origin"})
+			return
+		}
+		ip := clientIP(r)
+		if !guard.allowToken(ip, time.Now().UTC()) {
+			w.Header().Set("Retry-After", "60")
+			w.WriteHeader(http.StatusTooManyRequests)
+			_ = json.NewEncoder(w).Encode(map[string]string{"error": "rate_limited"})
+			return
+		}
+
+		tok := guard.issueToken(time.Now().UTC())
+		_ = json.NewEncoder(w).Encode(map[string]string{"token": tok})
+	})
+
 	mux.HandleFunc("POST /api/contact", func(w http.ResponseWriter, r *http.Request) {
-		handleContact(w, r, cfg.Logger)
+		handleContact(w, r, cfg, guard)
 	})
 
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
@@ -127,10 +400,22 @@ func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config
 	_, _ = w.Write(rendered)
 }
 
-func handleContact(w http.ResponseWriter, r *http.Request, logger *slog.Logger) {
+func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *contactGuard) {
 	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
+
+	if !guard.isSameOrigin(r) {
+		w.WriteHeader(http.StatusForbidden)
+		_ = json.NewEncoder(w).Encode(ContactResponse{
+			OK:      false,
+			Message: "Cross-origin submissions are not permitted.",
+		})
+		return
+	}
+
+	now := time.Now().UTC()
+	ip := clientIP(r)
 
 	var req ContactRequest
 	ct := r.Header.Get("Content-Type")
@@ -157,16 +442,57 @@ func handleContact(w http.ResponseWriter, r *http.Request, logger *slog.Logger) 
 		req.Project = r.FormValue("project")
 		req.Message = r.FormValue("message")
 		req.Lang = r.FormValue("lang")
+		req.Website = r.FormValue("website")
+		req.Token = r.FormValue("token")
 	}
 
-	req.Name = strings.TrimSpace(req.Name)
-	req.Email = strings.TrimSpace(req.Email)
-	req.Project = strings.TrimSpace(req.Project)
-	req.Message = strings.TrimSpace(req.Message)
-
 	isES := strings.EqualFold(req.Lang, "es")
-	errs := map[string]string{}
 
+	// 1. Sliding-window rate limit (per IP + global burst)
+	if ok, retryAfter := guard.allowPost(ip, now); !ok {
+		w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
+		w.WriteHeader(http.StatusTooManyRequests)
+		msg := "Too many messages sent recently. Please wait a few minutes and try again."
+		if isES {
+			msg = "Se enviaron demasiados mensajes recientemente. Espera unos minutos e intenta de nuevo."
+		}
+		_ = json.NewEncoder(w).Encode(ContactResponse{OK: false, Message: msg})
+		return
+	}
+
+	// 2. Honeypot trap: silently accept so automated bots do not adapt
+	if strings.TrimSpace(req.Website) != "" {
+		cfg.Logger.Warn("contact_honeypot_triggered", "client_ip", ip)
+		msg := "Received. The Alacranium team will reply to your email shortly."
+		if isES {
+			msg = "Recibido. El equipo de Alacranium respondera a tu correo pronto."
+		}
+		w.WriteHeader(http.StatusOK)
+		_ = json.NewEncoder(w).Encode(ContactResponse{OK: true, Message: msg})
+		return
+	}
+
+	// 3. Server-signed one-time dwell token verification (anti-bot + anti-replay)
+	if ok, reason := guard.verifyAndConsumeToken(strings.TrimSpace(req.Token), now); !ok {
+		cfg.Logger.Warn("contact_token_rejected", "reason", reason, "client_ip", ip)
+		w.WriteHeader(http.StatusBadRequest)
+		msg := "Please wait a moment and try submitting again."
+		if isES {
+			msg = "Espera un momento e intenta enviar el formulario nuevamente."
+		}
+		_ = json.NewEncoder(w).Encode(ContactResponse{OK: false, Message: msg})
+		return
+	}
+
+	req.Name = sanitizeSingleLine(req.Name)
+	req.Email = sanitizeSingleLine(req.Email)
+	req.Project = sanitizeSingleLine(req.Project)
+	if len(req.Project) > 64 {
+		req.Project = req.Project[:64]
+	}
+	req.Message = sanitizeMultiline(req.Message)
+
+	errs := map[string]string{}
 	if len(req.Name) < 2 || len(req.Name) > 120 {
 		if isES {
 			errs["name"] = "Ingresa tu nombre (entre 2 y 120 caracteres)."
@@ -198,12 +524,33 @@ func handleContact(w http.ResponseWriter, r *http.Request, logger *slog.Logger) 
 		return
 	}
 
-	logger.Info("contact_inquiry_received",
+	record := storedInquiry{
+		ReceivedAt: now.Format(time.RFC3339),
+		Name:       req.Name,
+		Email:      req.Email,
+		Project:    req.Project,
+		Message:    req.Message,
+		Lang:       req.Lang,
+		ClientIP:   ip,
+	}
+
+	if storagePath := strings.TrimSpace(cfg.ContactStoragePath); storagePath != "" {
+		if err := appendInquiry(guard, storagePath, record); err != nil {
+			cfg.Logger.Error("contact_storage_write_failed", "err", err)
+		}
+	}
+
+	if webhookURL := strings.TrimSpace(cfg.ContactWebhookURL); webhookURL != "" {
+		go dispatchWebhook(webhookURL, record, cfg.Logger)
+	}
+
+	cfg.Logger.Info("contact_inquiry_received",
 		"name", req.Name,
 		"email", req.Email,
 		"project", req.Project,
 		"message_len", len(req.Message),
-		"received_at", time.Now().UTC().Format(time.RFC3339),
+		"client_ip", ip,
+		"received_at", record.ReceivedAt,
 	)
 
 	msg := "Received. The Alacranium team will reply to your email shortly."
@@ -216,6 +563,85 @@ func handleContact(w http.ResponseWriter, r *http.Request, logger *slog.Logger) 
 		OK:      true,
 		Message: msg,
 	})
+}
+
+func appendInquiry(guard *contactGuard, targetPath string, rec storedInquiry) error {
+	guard.fileMu.Lock()
+	defer guard.fileMu.Unlock()
+
+	if err := os.MkdirAll(filepath.Dir(targetPath), 0o750); err != nil {
+		return err
+	}
+	line, err := json.Marshal(rec)
+	if err != nil {
+		return err
+	}
+	line = append(line, '\n')
+
+	f, err := os.OpenFile(targetPath, os.O_APPEND|os.O_CREATE|os.O_WRONLY, 0o600)
+	if err != nil {
+		return err
+	}
+	defer f.Close()
+
+	if _, err := f.Write(line); err != nil {
+		return err
+	}
+	return f.Sync()
+}
+
+func dispatchWebhook(webhookURL string, rec storedInquiry, logger *slog.Logger) {
+	ctx, cancel := context.WithTimeout(context.Background(), 5*time.Second)
+	defer cancel()
+
+	// Payload compatible with Discord/Slack ("content"/"text") and generic JSON webhooks
+	summary := "New Alacranium inquiry from " + rec.Name + " (" + rec.Email + ") [" + rec.Project + "]:\n" + rec.Message
+	body, err := json.Marshal(map[string]any{
+		"content": summary,
+		"text":    summary,
+		"inquiry": rec,
+	})
+	if err != nil {
+		return
+	}
+
+	req, err := http.NewRequestWithContext(ctx, http.MethodPost, webhookURL, bytes.NewReader(body))
+	if err != nil {
+		return
+	}
+	req.Header.Set("Content-Type", "application/json")
+	resp, err := http.DefaultClient.Do(req)
+	if err != nil {
+		logger.Warn("contact_webhook_failed", "err", err)
+		return
+	}
+	_ = resp.Body.Close()
+}
+
+func sanitizeSingleLine(s string) string {
+	s = strings.TrimSpace(s)
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range s {
+		if r < 0x20 || r == 0x7f {
+			b.WriteByte(' ')
+		} else {
+			b.WriteRune(r)
+		}
+	}
+	return strings.TrimSpace(b.String())
+}
+
+func sanitizeMultiline(s string) string {
+	s = strings.TrimSpace(s)
+	var b strings.Builder
+	b.Grow(len(s))
+	for _, r := range s {
+		if r == '\n' || r == '\t' || (r >= 0x20 && r != 0x7f) {
+			b.WriteRune(r)
+		}
+	}
+	return strings.TrimSpace(b.String())
 }
 
 func isValidEmail(email string) bool {

@@ -25,12 +25,15 @@ func main() {
 	}
 
 	handler := server.NewHandler(server.Config{
-		Version:        version,
-		BaseURL:        os.Getenv("ALACRANIUM_BASE_URL"),
-		UmamiWebsiteID: os.Getenv("UMAMI_WEBSITE_ID"),
-		StaticFS:       web.Static,
-		StaticDir:      os.Getenv("ALACRANIUM_STATIC_DIR"),
-		Logger:         logger,
+		Version:            version,
+		BaseURL:            os.Getenv("ALACRANIUM_BASE_URL"),
+		UmamiWebsiteID:     os.Getenv("UMAMI_WEBSITE_ID"),
+		StaticFS:           web.Static,
+		StaticDir:          os.Getenv("ALACRANIUM_STATIC_DIR"),
+		ContactSecret:      os.Getenv("CONTACT_SIGNING_SECRET"),
+		ContactStoragePath: os.Getenv("CONTACT_STORAGE_PATH"),
+		ContactWebhookURL:  os.Getenv("CONTACT_WEBHOOK_URL"),
+		Logger:             logger,
 	})
 
 	srv := &http.Server{

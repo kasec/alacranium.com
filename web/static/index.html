@@ -331,6 +331,12 @@
       <form id="contact-form" class="sheet-body contact-form" novalidate>
         <p class="contact-intro" data-i18n="contactIntro">Tell us what you are building or re-architecting. Every inquiry goes directly to our engineering team.</p>
 
+        <!-- Anti-bot honeypot field (invisible to humans & screen readers) -->
+        <div aria-hidden="true" style="position:absolute;inline-size:1px;block-size:1px;overflow:hidden;clip-path:inset(50%);white-space:nowrap;">
+          <label for="contact-website">Website</label>
+          <input id="contact-website" name="website" type="text" tabindex="-1" autocomplete="off" />
+        </div>
+
         <div class="form-field">
           <label for="contact-name" data-i18n="fieldName">Name</label>
           <input id="contact-name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" enterkeyhint="next" />
