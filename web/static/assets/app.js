@@ -552,7 +552,7 @@ function renderArchInspector(nodeKey, fromUser = false) {
   const data = ARCH_NODES[currentNode][currentLang];
   const panel = document.getElementById('arch-inspector');
 
-  document.querySelectorAll('.arch-node').forEach((n) => {
+  document.querySelectorAll('.arch-node, .arch-mobile-node').forEach((n) => {
     n.setAttribute('aria-pressed', n.dataset.node === currentNode ? 'true' : 'false');
   });
   if (fromUser) {
@@ -935,7 +935,7 @@ async function boot() {
     tab.addEventListener('click', () => setFilter(tab.dataset.filter));
   });
 
-  document.querySelectorAll('.arch-node').forEach((node) => {
+  document.querySelectorAll('.arch-node, .arch-mobile-node').forEach((node) => {
     const activate = () => renderArchInspector(node.dataset.node, true);
     node.addEventListener('click', activate);
     node.addEventListener('keydown', (e) => {

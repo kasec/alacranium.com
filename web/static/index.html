@@ -217,6 +217,30 @@
             </svg>
           </div>
 
+          <!-- Native vertical mobile pipeline (< 768px) replacing wide desktop SVG -->
+          <div class="arch-mobile-list" role="group" aria-label="Production architecture layers">
+            <button type="button" class="arch-mobile-node" data-node="clients" aria-pressed="true">
+              <span class="arch-mobile-title" data-svg-i18n="nodeClientsTitle">Clients</span>
+              <span class="arch-mobile-sub" data-svg-i18n="nodeClientsSub1">Browser, PWA, MCP</span>
+            </button>
+            <button type="button" class="arch-mobile-node" data-node="edge" aria-pressed="false">
+              <span class="arch-mobile-title" data-svg-i18n="nodeEdgeTitle">Cloudflare Edge</span>
+              <span class="arch-mobile-sub" data-svg-i18n="nodeEdgeSub1">TLS &amp; Tunnel</span>
+            </button>
+            <button type="button" class="arch-mobile-node" data-node="coolify" aria-pressed="false">
+              <span class="arch-mobile-title" data-svg-i18n="nodeCoolifyTitle">Coolify + Pulumi</span>
+              <span class="arch-mobile-sub" data-svg-i18n="nodeCoolifySub2">4 GB VPS / /mnt/data</span>
+            </button>
+            <button type="button" class="arch-mobile-node" data-node="runtimes" aria-pressed="false">
+              <span class="arch-mobile-title" data-svg-i18n="nodeRuntimeTitle">App Binaries</span>
+              <span class="arch-mobile-sub" data-svg-i18n="nodeRuntimeSub1">Go + Datastar SSE</span>
+            </button>
+            <button type="button" class="arch-mobile-node" data-node="telemetry" aria-pressed="false">
+              <span class="arch-mobile-title" data-svg-i18n="nodePulseTitle">Pulse Telemetry</span>
+              <span class="arch-mobile-sub" data-svg-i18n="nodePulseSub1">Umami v3.5.1</span>
+            </button>
+          </div>
+
           <aside id="arch-inspector" class="arch-inspector" aria-live="polite"></aside>
         </div>
 

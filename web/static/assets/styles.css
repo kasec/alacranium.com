@@ -3,6 +3,25 @@
    Guided by good-css, gemini-frontend-design, nano-banana-parallax, aiforui.dev
    ========================================================================== */
 
+/* Metric-matched fallback faces to eliminate font-swap CLS (fix-layout-shift) */
+@font-face {
+  font-family: "Space Grotesk Fallback";
+  src: local("Arial"), local("Helvetica Neue");
+  size-adjust: 102%;
+  ascent-override: 95%;
+  descent-override: 25%;
+  line-gap-override: 0%;
+}
+
+@font-face {
+  font-family: "Plus Jakarta Sans Fallback";
+  src: local("Helvetica Neue"), local("Arial");
+  size-adjust: 101%;
+  ascent-override: 96%;
+  descent-override: 24%;
+  line-gap-override: 0%;
+}
+
 /* 1. Modern Reset (good-css/foundations.md) */
 *,
 *::before,
@@ -24,8 +43,8 @@
   -webkit-tap-highlight-color: transparent;
 
   /* Typography: 2 families max, strict 3-size body discipline */
-  --font-display: "Space Grotesk", system-ui, -apple-system, sans-serif;
-  --font-sans: "Plus Jakarta Sans", system-ui, -apple-system, sans-serif;
+  --font-display: "Space Grotesk", "Space Grotesk Fallback", system-ui, -apple-system, sans-serif;
+  --font-sans: "Plus Jakarta Sans", "Plus Jakarta Sans Fallback", system-ui, -apple-system, sans-serif;
 
   --text-heading: clamp(1.65rem, 1.3rem + 1.25vw, 2.5rem);
   --text-body: clamp(1rem, 0.96rem + 0.16vw, 1.125rem);
@@ -229,20 +248,21 @@ button, [role="button"], [role="tab"], [role="radio"] {
 }
 
 .site-header[data-surface="solid"] {
-  background-color: color-mix(in oklch, var(--surface-page) 86%, transparent);
-  backdrop-filter: blur(14px);
+  background-color: color-mix(in oklch, var(--surface-page) 92%, transparent);
+  backdrop-filter: blur(16px);
   border-block-end-color: var(--border-hairline);
 }
 
 .header-inner {
   display: flex;
   align-items: center;
-  gap: 1rem;
+  gap: 0.85rem;
   max-inline-size: 84rem;
   margin-inline: auto;
 }
 
 .brand-wordmark {
+  flex: none;
   display: inline-flex;
   align-items: center;
   gap: 0.55rem;
@@ -263,11 +283,14 @@ button, [role="button"], [role="tab"], [role="radio"] {
   margin-inline-start: auto;
   display: flex;
   align-items: center;
-  gap: clamp(0.5rem, 0.35rem + 0.5vw, 0.85rem);
+  flex: none;
+  gap: clamp(0.45rem, 0.35rem + 0.5vw, 0.85rem);
 }
 
 .lang-switch {
+  flex: none;
   display: inline-flex;
+  align-items: center;
   padding: 0.2rem;
   border-radius: 999px;
   border: 1px solid color-mix(in oklch, var(--ink-stage) 22%, transparent);
@@ -281,12 +304,15 @@ button, [role="button"], [role="tab"], [role="radio"] {
 
 .lang-option {
   position: relative;
+  flex: none;
+  white-space: nowrap;
   border: 0;
   background: transparent;
   color: var(--ink-stage-muted);
   font-size: var(--text-sm);
   font-weight: 600;
-  padding-block: 0.35rem;
+  line-height: 1;
+  padding-block: 0.45rem;
   padding-inline: 0.65rem;
   border-radius: 999px;
   cursor: pointer;
@@ -634,6 +660,38 @@ button, [role="button"], [role="tab"], [role="radio"] {
   }
 }
 
+@media (max-width: 520px) {
+  .site-header {
+    padding-block-start: calc(0.75rem + env(safe-area-inset-top, 0px));
+    padding-block-end: 0.7rem;
+    padding-inline: 0.85rem;
+  }
+  .header-inner {
+    gap: 0.45rem;
+  }
+  .brand-wordmark {
+    font-size: 0.88rem;
+    letter-spacing: 0.05em;
+    gap: 0.35rem;
+  }
+  .lang-option {
+    font-size: 0.8125rem;
+    padding-block: 0.4rem;
+    padding-inline: 0.48rem;
+  }
+  .header-cta {
+    font-size: 0.8125rem;
+    padding-block: 0.48rem;
+    padding-inline: 0.72rem;
+  }
+}
+
+@media (max-width: 350px) {
+  .brand-wordmark span {
+    display: none;
+  }
+}
+
 /* 5. Part B: Content Grid with Breakouts (good-css/layout.md) */
 .showcase {
   position: relative;
@@ -713,7 +771,12 @@ button, [role="button"], [role="tab"], [role="radio"] {
   gap: 1rem 1.25rem;
 }
 
+@keyframes filter-overflow {
+  from, to { --tab-fade: 1.5rem; }
+}
+
 .filter-tabs {
+  --tab-fade: 0px;
   anchor-scope: --active-tab;
   position: relative;
   display: inline-flex;
@@ -725,6 +788,15 @@ button, [role="button"], [role="tab"], [role="radio"] {
   max-inline-size: 100%;
   overflow-x: auto;
   scrollbar-width: none;
+  animation: filter-overflow linear;
+  animation-timeline: scroll(self inline);
+  mask-image: linear-gradient(
+    to right,
+    transparent,
+    #000 var(--tab-fade),
+    #000 calc(100% - var(--tab-fade)),
+    transparent
+  );
 }
 
 .filter-tab {
@@ -788,6 +860,7 @@ button, [role="button"], [role="tab"], [role="radio"] {
   display: grid;
   gap: var(--space-gap);
   grid-template-columns: repeat(auto-fill, minmax(min(100%, 20rem), 1fr));
+  min-block-size: 18rem;
 }
 
 .project-card {
@@ -924,6 +997,15 @@ button, [role="button"], [role="tab"], [role="radio"] {
   .project-ext-link:hover {
     color: var(--ink-primary);
   }
+  .project-ext-link:hover > svg {
+    transform: translate3d(2px, -2px, 0);
+  }
+}
+
+@media (prefers-reduced-motion: no-preference) {
+  .project-ext-link > svg {
+    transition: transform 160ms var(--ease-out);
+  }
 }
 
 .project-empty {
@@ -960,6 +1042,72 @@ button, [role="button"], [role="tab"], [role="radio"] {
   background: var(--surface-raised);
   border: 1px solid var(--border-hairline);
   overflow-x: auto;
+}
+
+.arch-mobile-list {
+  display: none;
+}
+
+@media (max-width: 767px) {
+  .arch-diagram-wrap {
+    display: none;
+  }
+
+  .arch-mobile-list {
+    display: flex;
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+
+  .arch-mobile-node {
+    display: flex;
+    align-items: baseline;
+    justify-content: space-between;
+    gap: 0.75rem;
+    inline-size: 100%;
+    text-align: start;
+    padding-block: 0.9rem;
+    padding-inline: 1.1rem;
+    border-radius: var(--radius-sm);
+    border: 1px solid var(--border-hairline);
+    border-inline-start: 3px solid transparent;
+    background: var(--surface-raised);
+    color: var(--ink-primary);
+    cursor: pointer;
+    transition: border-color 160ms var(--ease-out), background-color 160ms var(--ease-out);
+  }
+
+  .arch-mobile-node[aria-pressed="true"] {
+    border-color: var(--border-strong);
+    border-inline-start-color: var(--accent-strong);
+    background: var(--accent-subtle);
+  }
+
+  .arch-mobile-node:active {
+    transform: scale(0.98);
+  }
+
+  @media (prefers-reduced-motion: no-preference) {
+    .arch-mobile-node {
+      transition:
+        transform 120ms var(--ease-out),
+        border-color 160ms var(--ease-out),
+        background-color 160ms var(--ease-out);
+    }
+  }
+
+  .arch-mobile-title {
+    font-family: var(--font-display);
+    font-weight: 700;
+    font-size: 1rem;
+    color: var(--ink-primary);
+  }
+
+  .arch-mobile-sub {
+    font-size: var(--text-sm);
+    color: var(--ink-secondary);
+    text-align: end;
+  }
 }
 
 .arch-svg {
@@ -1045,6 +1193,13 @@ button, [role="button"], [role="tab"], [role="radio"] {
   display: grid;
   gap: 1.25rem 2rem;
   grid-template-columns: repeat(auto-fit, minmax(min(100%, 11rem), 1fr));
+}
+
+@media (max-width: 640px) {
+  .spec-strip {
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 1.25rem 1rem;
+  }
 }
 
 .spec-item {
@@ -1538,22 +1693,28 @@ button, [role="button"], [role="tab"], [role="radio"] {
   transform: translateX(-50%);
   z-index: 95;
   display: inline-flex;
+  align-items: center;
   gap: 0.25rem;
   padding: 0.25rem;
+  max-inline-size: calc(100vw - 1.5rem);
+  overflow-x: auto;
+  scrollbar-width: none;
   border-radius: 999px;
-  background: oklch(0.2 0 none / 0.92);
+  background: oklch(0.2 0 none / 0.94);
   border: 1px solid oklch(0.5 0 none / 0.4);
   font-family: system-ui, sans-serif;
   font-size: 13px;
 }
 
 .break-ui-btn {
+  flex: none;
+  white-space: nowrap;
   border: 0;
   border-radius: 999px;
   background: transparent;
   color: oklch(0.88 0 none);
-  padding-block: 0.35rem;
-  padding-inline: 0.75rem;
+  padding-block: 0.38rem;
+  padding-inline: 0.72rem;
   cursor: pointer;
 }
 
