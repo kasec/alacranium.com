@@ -18,7 +18,22 @@ import (
 func testFS() fstest.MapFS {
 	return fstest.MapFS{
 		"static/index.html": {
-			Data: []byte(`<!doctype html><html><head><link rel="stylesheet" href="/assets/styles.css?v=__ASSET_VERSION__"><!--__UMAMI_SCRIPT__--></head><body>Alacranium</body></html>`),
+			Data: []byte(`<!doctype html><html lang="__HTML_LANG__"><head><title>__META_TITLE__</title><meta name="description" content="__META_DESCRIPTION__" /><link rel="canonical" href="__CANONICAL_URL__" /><meta property="og:locale" content="__OG_LOCALE__" /><meta property="og:locale:alternate" content="__OG_LOCALE_ALT__" /><link rel="stylesheet" href="/assets/styles.css?v=__ASSET_VERSION__"><!--__UMAMI_SCRIPT__--></head><body>Alacranium</body></html>`),
+		},
+		"static/llms.txt": {
+			Data: []byte("# Alacranium\n\n> Self-hosted engineering studio.\n"),
+		},
+		"static/llms-full.txt": {
+			Data: []byte("# Alacranium Full Knowledge Base\n"),
+		},
+		"static/robots.txt": {
+			Data: []byte("User-agent: *\nAllow: /\nSitemap: https://alacranium.com/sitemap.xml\n"),
+		},
+		"static/sitemap.xml": {
+			Data: []byte(`<?xml version="1.0" encoding="UTF-8"?><urlset></urlset>`),
+		},
+		"static/site.webmanifest": {
+			Data: []byte(`{"name":"Alacranium"}`),
 		},
 		"static/assets/styles.css": {
 			Data: []byte(`body { margin: 0; }`),
@@ -284,5 +299,71 @@ func TestContactAntiBotDefenses(t *testing.T) {
 		healthPayload.ContactMetrics["rate_limited"] != 1 ||
 		healthPayload.ContactMetrics["tokens_issued"] != 1 {
 		t.Fatalf("unexpected contact_metrics: %+v", healthPayload.ContactMetrics)
+	}
+}
+
+func TestSEOAndAgentEndpoints(t *testing.T) {
+	h := server.NewHandler(server.Config{
+		Version:  "seo-1",
+		StaticFS: testFS(),
+	})
+
+	cases := []struct {
+		path string
+		ct   string
+		body string
+	}{
+		{"/llms.txt", "text/markdown", "# Alacranium"},
+		{"/.well-known/llms.txt", "text/markdown", "# Alacranium"},
+		{"/llms-full.txt", "text/markdown", "Full Knowledge Base"},
+		{"/robots.txt", "text/plain", "Sitemap:"},
+		{"/sitemap.xml", "application/xml", "<urlset>"},
+		{"/site.webmanifest", "application/manifest+json", `"Alacranium"`},
+	}
+	for _, tc := range cases {
+		req := httptest.NewRequest(http.MethodGet, tc.path, nil)
+		rec := httptest.NewRecorder()
+		h.ServeHTTP(rec, req)
+		if rec.Code != http.StatusOK {
+			t.Fatalf("%s: expected 200, got %d", tc.path, rec.Code)
+		}
+		if ct := rec.Header().Get("Content-Type"); !strings.Contains(ct, tc.ct) {
+			t.Fatalf("%s: expected Content-Type %q, got %q", tc.path, tc.ct, ct)
+		}
+		if !strings.Contains(rec.Body.String(), tc.body) {
+			t.Fatalf("%s: expected body containing %q, got %q", tc.path, tc.body, rec.Body.String())
+		}
+	}
+
+	// Agent Markdown Content Negotiation via Accept header
+	reqMD := httptest.NewRequest(http.MethodGet, "/", nil)
+	reqMD.Header.Set("Accept", "text/markdown, text/html;q=0.5")
+	recMD := httptest.NewRecorder()
+	h.ServeHTTP(recMD, reqMD)
+	if recMD.Code != http.StatusOK || !strings.Contains(recMD.Header().Get("Content-Type"), "text/markdown") {
+		t.Fatalf("expected text/markdown negotiation on /, got %d %q", recMD.Code, recMD.Header().Get("Content-Type"))
+	}
+
+	// Standard browser Accept gets HTML + Link discovery headers
+	reqHTML := httptest.NewRequest(http.MethodGet, "/", nil)
+	reqHTML.Header.Set("Accept", "text/html,application/xhtml+xml,*/*;q=0.8")
+	recHTML := httptest.NewRecorder()
+	h.ServeHTTP(recHTML, reqHTML)
+	if !strings.Contains(recHTML.Header().Get("Content-Type"), "text/html") {
+		t.Fatalf("expected text/html for browser Accept, got %q", recHTML.Header().Get("Content-Type"))
+	}
+	if link := recHTML.Header().Get("Link"); !strings.Contains(link, "</llms.txt>") || !strings.Contains(link, "</sitemap.xml>") {
+		t.Fatalf("expected Link discovery header, got %q", link)
+	}
+
+	// Bilingual ?lang=es server-side SEO meta stamping
+	reqES := httptest.NewRequest(http.MethodGet, "/?lang=es", nil)
+	recES := httptest.NewRecorder()
+	h.ServeHTTP(recES, reqES)
+	bodyES := recES.Body.String()
+	for _, want := range []string{`lang="es"`, `https://alacranium.com/?lang=es`, `Estudio de Ingenieria`, `es_MX`} {
+		if !strings.Contains(bodyES, want) {
+			t.Fatalf("expected Spanish SEO meta %q in %s", want, bodyES)
+		}
 	}
 }

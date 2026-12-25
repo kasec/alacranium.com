@@ -1,0 +1,21 @@
+{
+  "name": "Alacranium - Engineering Studio & Live Systems",
+  "short_name": "Alacranium",
+  "description": "Self-hosted Go and Effect TS software, real-time MCP AI developer tools, and high-performance WCAG 2.1 AA web re-architectures.",
+  "start_url": "/",
+  "display": "standalone",
+  "background_color": "#12151c",
+  "theme_color": "#12151c",
+  "icons": [
+    {
+      "src": "/assets/favicon.svg",
+      "sizes": "any",
+      "type": "image/svg+xml"
+    },
+    {
+      "src": "/assets/apple-touch-icon.png",
+      "sizes": "180x180",
+      "type": "image/png"
+    }
+  ]
+}

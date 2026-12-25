@@ -1,14 +1,275 @@
 <!doctype html>
-<html lang="en" data-theme="dark">
+<html lang="__HTML_LANG__" data-theme="dark">
 <head>
   <meta charset="utf-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content" />
   <meta name="color-scheme" content="dark light" />
   <meta name="theme-color" media="(prefers-color-scheme: dark)" content="#12151c" />
   <meta name="theme-color" media="(prefers-color-scheme: light)" content="#f6f7f9" />
-  <title>Alacranium - Engineering Studio & Live Systems</title>
-  <meta name="description" content="Alacranium builds fast, self-hosted software, real-time AI developer tools, and high-performance web re-architectures." />
+
+  <title>__META_TITLE__</title>
+  <meta name="description" content="__META_DESCRIPTION__" />
+  <meta name="author" content="Alacranium" />
+  <meta name="robots" content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1" />
+
+  <!-- Canonical & Bilingual hreflang -->
+  <link rel="canonical" href="__CANONICAL_URL__" />
+  <link rel="alternate" hreflang="en" href="https://alacranium.com/" />
+  <link rel="alternate" hreflang="es" href="https://alacranium.com/?lang=es" />
+  <link rel="alternate" hreflang="x-default" href="https://alacranium.com/" />
+
+  <!-- Machine-readable LLM & Agent discovery -->
+  <link rel="alternate" type="text/markdown" href="https://alacranium.com/llms.txt" title="Alacranium LLM Summary" />
+  <link rel="alternate" type="text/markdown" href="https://alacranium.com/llms-full.txt" title="Alacranium Full Technical Knowledge Base" />
+
+  <!-- Open Graph / Social Previews -->
+  <meta property="og:type" content="website" />
+  <meta property="og:site_name" content="Alacranium" />
+  <meta property="og:title" content="__META_TITLE__" />
+  <meta property="og:description" content="__META_DESCRIPTION__" />
+  <meta property="og:url" content="__CANONICAL_URL__" />
+  <meta property="og:image" content="https://alacranium.com/assets/og-cover.png?v=__ASSET_VERSION__" />
+  <meta property="og:image:width" content="1200" />
+  <meta property="og:image:height" content="630" />
+  <meta property="og:image:alt" content="Alacranium Engineering Studio and Live Systems — Monolith Aperture brand sculpture" />
+  <meta property="og:locale" content="__OG_LOCALE__" />
+  <meta property="og:locale:alternate" content="__OG_LOCALE_ALT__" />
+
+  <!-- X / Twitter Card -->
+  <meta name="twitter:card" content="summary_large_image" />
+  <meta name="twitter:title" content="__META_TITLE__" />
+  <meta name="twitter:description" content="__META_DESCRIPTION__" />
+  <meta name="twitter:image" content="https://alacranium.com/assets/og-cover.png?v=__ASSET_VERSION__" />
+  <meta name="twitter:image:alt" content="Alacranium Engineering Studio and Live Systems" />
+
+  <!-- Icons & Web App Manifest -->
   <link rel="icon" type="image/svg+xml" href="/assets/favicon.svg?v=__ASSET_VERSION__" />
+  <link rel="apple-touch-icon" sizes="180x180" href="/assets/apple-touch-icon.png?v=__ASSET_VERSION__" />
+  <link rel="manifest" href="/site.webmanifest?v=__ASSET_VERSION__" />
+
+  <!-- Structured Data (Schema.org @graph for Search Engines & AI Answer Engines) -->
+  <script type="application/ld+json">
+  {
+    "@context": "https://schema.org",
+    "@graph": [
+      {
+        "@type": "Organization",
+        "@id": "https://alacranium.com/#organization",
+        "name": "Alacranium",
+        "url": "https://alacranium.com/",
+        "logo": {
+          "@type": "ImageObject",
+          "url": "https://alacranium.com/assets/favicon.svg"
+        },
+        "image": "https://alacranium.com/assets/og-cover.png",
+        "description": "Engineering studio building self-hosted Go and Effect TS web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, and high-performance WCAG 2.1 AA web re-architectures.",
+        "sameAs": [
+          "https://github.com/kasec"
+        ],
+        "knowsAbout": [
+          "Go single-binary web servers",
+          "Datastar Server-Sent Events (SSE)",
+          "Effect TypeScript",
+          "Model Context Protocol (MCP)",
+          "Web performance re-architecture",
+          "WCAG 2.1 AA accessibility",
+          "Coolify self-hosted infrastructure",
+          "Pulumi TypeScript Infrastructure as Code"
+        ],
+        "contactPoint": {
+          "@type": "ContactPoint",
+          "contactType": "sales",
+          "url": "https://alacranium.com/#craft",
+          "availableLanguage": ["English", "Spanish"]
+        }
+      },
+      {
+        "@type": "WebSite",
+        "@id": "https://alacranium.com/#website",
+        "url": "https://alacranium.com/",
+        "name": "Alacranium",
+        "description": "Self-hosted Go and Effect TS software, real-time MCP AI developer tools, and fast WCAG 2.1 AA web re-architectures.",
+        "inLanguage": ["en", "es"],
+        "publisher": { "@id": "https://alacranium.com/#organization" }
+      },
+      {
+        "@type": "WebPage",
+        "@id": "https://alacranium.com/#webpage",
+        "url": "https://alacranium.com/",
+        "name": "Alacranium - Engineering Studio & Live Systems",
+        "isPartOf": { "@id": "https://alacranium.com/#website" },
+        "about": { "@id": "https://alacranium.com/#organization" },
+        "primaryImageOfPage": {
+          "@type": "ImageObject",
+          "url": "https://alacranium.com/assets/og-cover.png"
+        },
+        "inLanguage": ["en", "es"]
+      },
+      {
+        "@type": "ItemList",
+        "@id": "https://alacranium.com/#portfolio",
+        "name": "Live Systems & Re-Architectures by Alacranium",
+        "itemListElement": [
+          {
+            "@type": "ListItem",
+            "position": 1,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Designobo",
+              "url": "https://design.alacranium.com",
+              "applicationCategory": "DeveloperApplication",
+              "operatingSystem": "Web",
+              "description": "Real-time visual prototype canvas controlled live by AI coding agents via native Model Context Protocol (MCP) and SSE.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 2,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Kaiboard",
+              "url": "https://kaiboard.alacranium.com",
+              "applicationCategory": "EducationalApplication",
+              "operatingSystem": "Web",
+              "description": "Local-first adaptive touch-typing trainer and article study platform packaged as a zero-dependency Go binary.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 3,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Bubble League",
+              "url": "https://bubble-league.alacranium.com",
+              "applicationCategory": "GameApplication",
+              "operatingSystem": "Web",
+              "description": "Real-time 125-cell isometric multiplayer arena built with Go, Datastar SSE CQRS, and 2.5D parallax stages.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 4,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Ganado App",
+              "url": "https://ganado.alacranium.com",
+              "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Web, Android, iOS PWA",
+              "description": "Offline-first Mexican SINIIGA cattle ranch inventory PWA with in-browser Tesseract.js OCR and ZXing barcode ear-tag scanning.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 5,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Punto de Venta",
+              "url": "https://pos.alacranium.com",
+              "applicationCategory": "BusinessApplication",
+              "operatingSystem": "Web",
+              "description": "Typed retail point-of-sale and inventory control system built with Effect TS services, Datastar SSE, and SQLite.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 6,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Pulse Telemetry",
+              "url": "https://pulse.alacranium.com",
+              "applicationCategory": "DeveloperApplication",
+              "operatingSystem": "Web",
+              "description": "Self-hosted privacy-first Umami v3.5.1 and PostgreSQL 16 web analytics platform powering *.alacranium.com.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 7,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "AutosScan",
+              "url": "https://autos-scan.alacranium.com",
+              "applicationCategory": "UtilitiesApplication",
+              "operatingSystem": "Web",
+              "description": "WCAG 2.1 AA automotive diagnostics re-architecture covering 96 makes, 2,521 models, and an interactive SVG fusebox explorer.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 8,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "TV Azteca Re-Arch",
+              "url": "https://azteca.alacranium.com",
+              "applicationCategory": "MultimediaApplication",
+              "operatingSystem": "Web, Android TV",
+              "description": "Server-driven OTT and 10-foot Android TV Leanback platform serving 19 live channels and 24-hour EPG grids over Datastar SSE.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 9,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "Streaming Lab",
+              "url": "https://streaming.alacranium.com",
+              "applicationCategory": "MultimediaApplication",
+              "operatingSystem": "Web",
+              "description": "Experimental Go 1.24 and Datastar SSE lab for live fixture parsing, HLS proxying, and browser ClearKey DASH playback.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          }
+        ]
+      },
+      {
+        "@type": "FAQPage",
+        "@id": "https://alacranium.com/#faq",
+        "mainEntity": [
+          {
+            "@type": "Question",
+            "name": "What does Alacranium build?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Alacranium builds fast, self-hosted web applications in Go and Effect TS, real-time Model Context Protocol (MCP) tools for AI coding agents, offline-first PWAs, and WCAG 2.1 AA performance re-architectures of slow legacy websites."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How does Alacranium re-architect slow legacy websites?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "We replace heavy client-side JavaScript bundles and third-party waterfalls with compiled Go backends streaming compact HTML fragments over Datastar SSE, paired with in-memory TTL caching and singleflight deduplication."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How do AI coding agents connect to Designobo?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Designobo (design.alacranium.com) exposes a native Model Context Protocol (MCP) server over SSE so agents like Claude Code, Cursor, and Windsurf can generate, edit, and animate live UI screens in real time."
+            }
+          },
+          {
+            "@type": "Question",
+            "name": "How are Alacranium services deployed and monitored?",
+            "acceptedAnswer": {
+              "@type": "Answer",
+              "text": "Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com."
+            }
+          }
+        ]
+      }
+    ]
+  }
+  </script>
 
   <link rel="preconnect" href="https://fonts.googleapis.com" />
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
@@ -153,7 +414,69 @@
           </div>
         </div>
 
-        <div id="project-grid" class="project-grid" aria-live="polite"></div>
+        <!-- Pre-rendered semantic project cards for instant crawler/LLM indexing; hydrated by app.js -->
+        <div id="project-grid" class="project-grid" aria-live="polite">
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">design.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Designobo</h3>
+            <p class="project-summary">Interactive UI prototype canvas controlled live by Claude Code, Cursor, Windsurf, or any MCP-compatible coding agent.</p>
+            <div class="project-footer"><span class="project-stack-line">Go · MCP · SSE</span><a class="project-ext-link" href="https://design.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">kaiboard.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Kaiboard</h3>
+            <p class="project-summary">Adaptive touch-typing trainer and web article study platform inspired by Keybr, packaged as a zero-dependency Go binary.</p>
+            <div class="project-footer"><span class="project-stack-line">Go · SSE · Vanilla HTML5/CSS/ES6</span><a class="project-ext-link" href="https://kaiboard.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">bubble-league.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Bubble League</h3>
+            <p class="project-summary">Real-time 5x25 five-zone isometric arena built with Go + Datastar SSE CQRS and layered 2.5D parallax stages.</p>
+            <div class="project-footer"><span class="project-stack-line">Go · Datastar SSE · CQRS</span><a class="project-ext-link" href="https://bubble-league.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">ganado.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Ganado App</h3>
+            <p class="project-summary">Mobile PWA for field livestock tracking with in-browser camera OCR and barcode reading for official Mexican SINIIGA ear tags.</p>
+            <div class="project-footer"><span class="project-stack-line">Datastar SSE · PWA · Tesseract.js</span><a class="project-ext-link" href="https://ganado.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">pos.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Punto de Venta</h3>
+            <p class="project-summary">Fast retail checkout and stock management built with decoupled Effect TS services, Datastar HTML fragments, and SQLite.</p>
+            <div class="project-footer"><span class="project-stack-line">Effect TS · Datastar SSE · SQLite</span><a class="project-ext-link" href="https://pos.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">pulse.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Pulse Telemetry</h3>
+            <p class="project-summary">Organization-wide Umami v3.5.1 + PostgreSQL 16 analytics platform powering every *.alacranium.com property without third-party trackers.</p>
+            <div class="project-footer"><span class="project-stack-line">Umami v3.5.1 · PostgreSQL 16 · Pulumi</span><a class="project-ext-link" href="https://pulse.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">autos-scan.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">AutosScan</h3>
+            <p class="project-summary">High-performance WCAG 2.1 AA re-architecture of Opinautos covering 96 makes, 2,521 models, and a zero-dependency SVG fusebox engine.</p>
+            <div class="project-footer"><span class="project-stack-line">Go · Datastar SSE · SVG Vector Engine</span><a class="project-ext-link" href="https://autos-scan.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">azteca.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">TV Azteca Re-Arch</h3>
+            <p class="project-summary">Re-architecture of TV Azteca OTT serving 19 live channels, 24-hour EPG grids, and VOD without 250-script client waterfalls.</p>
+            <div class="project-footer"><span class="project-stack-line">Go · Datastar SSE · Android TV 10ft</span><a class="project-ext-link" href="https://azteca.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">streaming.alacranium.com</span><span class="project-state" data-live="true">Live</span></div>
+            <h3 class="project-title">Streaming Lab</h3>
+            <p class="project-summary">Experimental Go 1.24 + Datastar playground for upstream fixture parsing, HLS proxying, and browser ClearKey DASH playback.</p>
+            <div class="project-footer"><span class="project-stack-line">Go 1.24 · Datastar SSE · HLS Proxy</span><a class="project-ext-link" href="https://streaming.alacranium.com" target="_blank" rel="noopener noreferrer">Open live app</a></div>
+          </article>
+          <article class="project-card">
+            <div class="project-domain-row"><span class="project-domain">local / izzi-rev-eng</span><span class="project-state" data-live="false">Prototype</span></div>
+            <h3 class="project-title">izzi TV Flow</h3>
+            <p class="project-summary">Two-step TV discovery re-architecture parsing live Next.js RSC, Contentful, and EPG payloads with honest WAF diagnostics.</p>
+            <div class="project-footer"><span class="project-stack-line">Go 1.24 · Datastar SSE · singleflight</span><span class="project-stack-line">Local prototype</span></div>
+          </article>
+        </div>
       </section>
 
       <section id="architecture" class="architecture-section breakout" aria-labelledby="arch-heading">
@@ -244,7 +567,15 @@
             </button>
           </div>
 
-          <aside id="arch-inspector" class="arch-inspector" aria-live="polite"></aside>
+          <aside id="arch-inspector" class="arch-inspector" aria-live="polite">
+            <h3>Clients &amp; Surfaces</h3>
+            <p>Every interface targets semantic HTML first, scaling from mobile offline PWAs to 10-foot Android TV Leanback screens and live MCP agent canvases.</p>
+            <ul>
+              <li>WCAG 2.1 AA contrast and keyboard-first focus rings across desktop, mobile, and TV.</li>
+              <li>Offline IndexedDB + Service Workers where connectivity drops (Ganado App).</li>
+              <li>Native &lt;dialog&gt; sheets and zero-bundle vanilla JS / Datastar SSE reactivity.</li>
+            </ul>
+          </aside>
         </div>
 
         <dl class="spec-strip">
@@ -290,6 +621,28 @@
             </article>
           </div>
         </div>
+
+        <div class="craft-faq" aria-labelledby="faq-heading">
+          <h3 id="faq-heading" class="faq-heading" data-i18n="faqHeading">Engineering &amp; engagement questions</h3>
+          <div class="faq-list">
+            <details class="faq-item" name="alacranium-faq">
+              <summary data-i18n="faq1Q">What does Alacranium build?</summary>
+              <p data-i18n="faq1A">Alacranium builds fast, self-hosted web applications in Go and Effect TS, real-time Model Context Protocol (MCP) tools for AI coding agents, offline-first PWAs, and WCAG 2.1 AA performance re-architectures of slow legacy websites.</p>
+            </details>
+            <details class="faq-item" name="alacranium-faq">
+              <summary data-i18n="faq2Q">How does Alacranium re-architect slow legacy websites?</summary>
+              <p data-i18n="faq2A">We replace heavy client-side JavaScript bundles and third-party waterfalls with compiled Go backends streaming compact HTML fragments over Datastar SSE, paired with in-memory TTL caching and singleflight deduplication.</p>
+            </details>
+            <details class="faq-item" name="alacranium-faq">
+              <summary data-i18n="faq3Q">How do AI coding agents connect to Designobo?</summary>
+              <p data-i18n="faq3A">Designobo (design.alacranium.com) exposes a native Model Context Protocol (MCP) server over SSE so agents like Claude Code, Cursor, and Windsurf can generate, edit, and animate live UI screens in real time.</p>
+            </details>
+            <details class="faq-item" name="alacranium-faq">
+              <summary data-i18n="faq4Q">How are Alacranium services deployed and monitored?</summary>
+              <p data-i18n="faq4A">Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com.</p>
+            </details>
+          </div>
+        </div>
       </section>
 
       <footer class="site-footer breakout">
@@ -305,6 +658,7 @@
           </div>
 
           <div class="footer-controls">
+            <a href="/llms.txt" class="footer-control-btn" title="Machine-readable summary for AI agents">llms.txt</a>
             <button type="button" id="theme-toggle" class="footer-control-btn" aria-pressed="false" data-i18n="themeLight">Daylight studio</button>
             <button type="button" id="footer-lang-toggle" class="footer-control-btn" data-i18n="switchLangFooter">Ver en Espanol</button>
             <a href="#top" class="footer-control-btn" data-i18n="backToTop">Back to top</a>

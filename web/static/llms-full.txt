@@ -1,0 +1,146 @@
+# Alacranium — Complete Technical Knowledge Base (llms-full.txt)
+
+> Alacranium (https://alacranium.com) is an engineering studio and self-hosted software organization building fast Go and Effect TS web systems, real-time MCP developer tools for AI coding agents, WCAG 2.1 AA web performance re-architectures, and declarative Coolify + Pulumi TypeScript infrastructure. Available in English (https://alacranium.com/) and Spanish (https://alacranium.com/?lang=es).
+
+---
+
+## 1. Organization Summary
+
+- **Name:** Alacranium
+- **Canonical URL:** https://alacranium.com
+- **Languages:** English (`en`), Spanish (`es`)
+- **Engineering Focus:**
+  1. **Custom Self-Hosted Web Applications & Internal Tools:** Single-binary Go (`net/http`, `//go:embed`) and typed Effect TS applications with tiny memory footprints (typically 128 MB RAM cap per Go service) and zero framework bloat.
+  2. **AI Agent Tooling & MCP Integrations:** Native Model Context Protocol (MCP) servers streaming live HTML/UI updates over SSE behind Cloudflare Tunnel with Bearer-token API auth and Cloudflare Access UI policies.
+  3. **Web Performance & Accessibility Re-Architectures:** Replacing multi-hundred-script legacy SPAs with sub-second server-driven HTML over Datastar SSE, singleflight upstream BFFs, and WCAG 2.1 AA contrast & keyboard navigation.
+  4. **Declarative Self-Hosted Infrastructure:** Reproducible Pulumi TypeScript stacks deploying private GHCR container images onto Coolify on a single 4 GB VPS with `/mnt/data` bind mounts, health-gated rollouts (`GET /health`), and first-party Umami v3.5.1 telemetry.
+
+---
+
+## 2. Live Flagship Applications
+
+### Designobo
+- **URL:** https://design.alacranium.com
+- **Role:** Real-time visual canvas for AI coding agents
+- **Stack:** Go, MCP, SSE, Coolify, Pulumi
+- **Summary:** Interactive UI prototype canvas controlled live by Claude Code, Cursor, Windsurf, or any MCP-compatible coding agent.
+- **Verified Capabilities:**
+  - Streams live HTML prototype screens and choreographed animations directly from AI coding agents over SSE.
+  - Native Model Context Protocol (MCP) server with SSE keepalive pings tuned for Cloudflare Tunnel.
+  - Single compiled Go binary deployed with Pulumi TypeScript IaC and zero-downtime health checks.
+- **Access & Security:** Live on `design.alacranium.com` behind Cloudflare Access for the human UI, with Bearer-authenticated `/mcp/*` endpoints for remote agents.
+
+### Kaiboard
+- **URL:** https://kaiboard.alacranium.com
+- **Role:** Local-first touch typing and article learning platform
+- **Stack:** Go, SSE, Vanilla HTML5/CSS/ES6, Google OAuth, Coolify
+- **Summary:** Adaptive touch-typing trainer and web article study platform inspired by Keybr, packaged as a zero-dependency Go binary.
+- **Verified Capabilities:**
+  - Single-binary Go `net/http` + SSE server paired with lightweight vanilla HTML5, CSS, and ES6.
+  - Atomic `temp + fsync + rename` file persistence with startup snapshots on `/mnt/data`.
+  - Reference Coolify + Pulumi deployment pipeline managing shared Docker image cleanup on the VPS.
+
+### Bubble League
+- **URL:** https://bubble-league.alacranium.com
+- **Role:** 125-cell isometric multiplayer arena game
+- **Stack:** Go, Datastar SSE, CQRS, 2.5D Parallax, Pulumi
+- **Summary:** Real-time 5x25 five-zone isometric arena built with Go + Datastar SSE CQRS and layered 2.5D parallax stages inside a 128 MB RAM container.
+- **Verified Capabilities:**
+  - Server-authoritative multiplayer state streamed to every player over Datastar SSE CQRS patches.
+  - Layered 2.5D parallax stages and RGBA character/item sprites built with the Nano Banana Parallax pipeline.
+  - Automated GitHub Actions verification, GHCR buildx publish, and Coolify rolling deploy workflow.
+
+### Ganado App
+- **URL:** https://ganado.alacranium.com
+- **Role:** Offline-first SINIIGA cattle ranch inventory PWA
+- **Stack:** Datastar SSE, PWA, Tesseract.js, ZXing, IndexedDB
+- **Summary:** Mobile PWA for field livestock tracking with in-browser camera OCR and barcode reading for official Mexican SINIIGA ear tags.
+- **Verified Capabilities:**
+  - 100% in-browser camera scanner combining Tesseract.js OCR and ZXing ISO/RFID barcode decoding with torch control.
+  - Normalizes 14-character SINIIGA tags (`MX 00 14 ...`), ISO 48400 codes, and 4-digit visual ranch tags from noisy OCR.
+  - Automated 60-day warning and 90-day critical absence alerts backed by IndexedDB and `POST /api/sync` batching.
+
+### Punto de Venta
+- **URL:** https://pos.alacranium.com
+- **Role:** Typed point-of-sale and inventory control
+- **Stack:** Effect TS, Datastar SSE, SQLite, Docker, Pulumi
+- **Summary:** Fast retail checkout and stock management built with decoupled Effect TS services, Datastar HTML fragments, and SQLite.
+- **Verified Capabilities:**
+  - Decoupled domain services built with Effect TS `Context.Tag` and `Layer` dependency injection.
+  - Instant product search, live cart totals, automatic cash change calculation, and on-screen receipts.
+  - Automatic inventory deduction per sale, low-stock alerts, and timed 5-minute Sudo PIN admin protection.
+
+### Pulse Telemetry
+- **URL:** https://pulse.alacranium.com
+- **Role:** Self-hosted privacy-first web telemetry
+- **Stack:** Umami v3.5.1, PostgreSQL 16, Coolify Compose, Pulumi, Cloudflare
+- **Summary:** Organization-wide Umami v3.5.1 + PostgreSQL 16 analytics platform powering every `*.alacranium.com` property without third-party trackers.
+- **Verified Capabilities:**
+  - Multi-container Coolify Compose stack managed via Pulumi with direct `/mnt/data` PostgreSQL persistence.
+  - Configured with `CLIENT_IP_HEADER=cf-connecting-ip` and trusted proxies for accurate edge telemetry.
+  - Instrumented via non-blocking `async fetchpriority="low"` scripts with Core Web Vitals (`data-performance="true"`), client error tracking (`data-errors="true"`), and domain scoping (`data-domains`).
+
+---
+
+## 3. Performance & Accessibility Re-Architectures
+
+### AutosScan
+- **URL:** https://autos-scan.alacranium.com
+- **Role:** Automotive diagnostics & interactive fusebox explorer
+- **Stack:** Go, Datastar SSE, SVG Vector Engine, singleflight, WCAG 2.1 AA
+- **Summary:** High-performance WCAG 2.1 AA re-architecture of Opinautos covering 96 makes, 2,521 models, and a zero-dependency SVG fusebox engine.
+- **Verified Capabilities:**
+  - Live upstream discovery across 96 makes, 2,521 models, and 7 powertrains with `singleflight` request deduplication.
+  - Zero-dependency interactive SVG fusebox and relay explorer with ISO color coding, 90-degree rotation, zoom, and live search.
+  - Instant SSE filtering for defect Q&A, dashboard warning lights by severity, and DIY repair guides.
+
+### TV Azteca Re-Arch
+- **URL:** https://azteca.alacranium.com
+- **Role:** Server-driven OTT & 10-foot Android TV platform
+- **Stack:** Go, Datastar SSE, GraphQL BFF, HLS, Android TV 10ft
+- **Summary:** Re-architecture of TV Azteca OTT serving 19 live channels, 24-hour EPG grids, and VOD without 250-script client waterfalls.
+- **Verified Capabilities:**
+  - Concurrent GraphQL BFF discovering 19 live linear/FAST channels, 24-hour Mexico City EPG windows, and VOD seasons.
+  - Lazy-mounted adaptive HLS player and on-demand native `<dialog>` previews streamed over compressed SSE.
+  - Built-in 10-foot Android TV Leanback mode (`T` key toggle) with 5% overscan safe area, 2D D-pad navigation, and PgUp/PgDn channel zapping.
+
+### Streaming Lab
+- **URL:** https://streaming.alacranium.com
+- **Role:** Live sports streaming and playback protocol lab
+- **Stack:** Go 1.24, Datastar SSE, HLS Proxy, ClearKey DASH
+- **Summary:** Experimental Go 1.24 + Datastar playground for upstream fixture parsing, HLS proxying, and browser ClearKey MPEG-DASH playback.
+
+### izzi TV Flow
+- **Status:** Local engineering prototype (not deployed publicly)
+- **Role:** Real-time HTTP channel catalog and EPG architecture
+- **Stack:** Go 1.24, Datastar SSE, Multi-Format Parsers, singleflight
+- **Summary:** Two-step TV discovery re-architecture parsing live Next.js App Router RSC payloads, Contentful JSON, and EPG schedules with honest WAF diagnostics (surfaces clean HTTP 502 rather than evading controls).
+
+---
+
+## 4. Production Infrastructure Architecture
+
+1. **Clients & Surfaces:** Semantic HTML5 first, WCAG 2.1 AA contrast, keyboard-first focus rings, offline PWAs (IndexedDB + Service Workers), native `<dialog>` sheets, 10-foot Android TV interfaces, and MCP agent canvases.
+2. **Cloudflare Edge & Tunnel:** TLS termination, DNS routing, Zero Trust Access policies, and outbound-only Cloudflare Tunnels. Versioned static assets (`?v=<sha>`) pair 1-year immutable edge caching with `no-store` HTML invalidation.
+3. **Coolify + Pulumi IaC:** Declarative Pulumi TypeScript stacks manage projects, Docker image apps, environment variables, `/mnt/data` host bind mounts, and health-gated rolling deploys on a single 4 GB VPS. GitHub Actions runs tests (`go test -race`), builds multi-stage images to GHCR, and triggers Coolify deploys.
+4. **Go & Effect TS Runtimes:** Compiled non-root (UID 1000) single binaries with graceful SIGTERM draining, in-memory TTL caches, `singleflight` deduplication, and SQLite / atomic JSONL persistence.
+5. **Pulse Telemetry:** Self-hosted Umami v3.5.1 + PostgreSQL 16 tracking privacy-first pageviews, Core Web Vitals (`TTFB`, `FCP`, `LCP`, `CLS`, `INP`), JS runtime errors by release SHA, and custom interaction funnels.
+
+---
+
+## 5. Frequently Asked Questions
+
+### What does Alacranium build?
+Alacranium builds fast, self-hosted web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, offline-first PWAs, and high-performance WCAG 2.1 AA re-architectures of slow legacy websites.
+
+### How does Alacranium make legacy web platforms dramatically faster?
+Instead of shipping multi-megabyte client JavaScript bundles and hundreds of third-party scripts, Alacranium rebuilds frontends as server-driven Go + Datastar SSE backends with in-memory TTL caching and `singleflight` upstream deduplication. HTML fragments stream immediately over SSE while keeping browser payloads minimal.
+
+### How do AI coding agents integrate with Alacranium tools?
+Designobo (https://design.alacranium.com) exposes a native Model Context Protocol (MCP) endpoint over SSE so coding agents such as Claude Code, Cursor, and Windsurf can create, edit, and animate live UI prototype screens in real time.
+
+### How does Alacranium deploy and host production applications?
+Every service is defined declaratively in Pulumi TypeScript, verified and built in GitHub Actions into a private GHCR container image, and deployed onto Coolify behind Cloudflare Edge with zero-downtime `/health` checks and first-party Umami telemetry.
+
+### How can I start a project with Alacranium?
+Visit https://alacranium.com and open the "Start a project" dialog (available in English and Spanish) to send your project scope directly to the Alacranium engineering team.

@@ -1,0 +1,33 @@
+# Alacranium
+
+> Alacranium is a bilingual (English and Spanish) software engineering studio and self-hosted product organization at https://alacranium.com. We build compact single-binary Go and Effect TS web applications, real-time Model Context Protocol (MCP) tools for AI coding agents, high-performance WCAG 2.1 AA web re-architectures using Datastar SSE, and declarative Coolify + Pulumi TypeScript infrastructure.
+
+## Core Identity & Capabilities
+
+- Website: https://alacranium.com (English: https://alacranium.com/ | Spanish: https://alacranium.com/?lang=es)
+- Source Organization: https://github.com/kasec
+- Primary Stack: Go (net/http single binaries, 128 MB RAM cap), Datastar SSE, Effect TS, SQLite, PostgreSQL 16, Vanilla HTML5/CSS/ES6, Pulumi TypeScript IaC, Coolify, Cloudflare Edge & Tunnel, Umami v3.5.1
+- Accessibility & Performance Standard: WCAG 2.1 AA contrast, zero heavy client bundles, sub-second server-driven HTML over SSE, modern OKLCH and logical CSS
+- Project Inquiries: Submit directly via https://alacranium.com (Start a project dialog, backed by anti-bot protected `POST /api/contact`)
+
+## Flagship Live Systems
+
+- [Designobo](https://design.alacranium.com): Real-time visual prototype canvas controlled live by AI coding agents (Claude Code, Cursor, Windsurf) via native Model Context Protocol (MCP) and Server-Sent Events.
+- [Kaiboard](https://kaiboard.alacranium.com): Local-first adaptive touch-typing trainer and article study platform shipped as a zero-dependency Go binary with Google OAuth and atomic persistence.
+- [Bubble League](https://bubble-league.alacranium.com): Server-authoritative 125-cell (5x25) isometric multiplayer arena game built with Go, Datastar SSE CQRS, and 2.5D parallax stages inside a 128 MB RAM container.
+- [Ganado App](https://ganado.alacranium.com): Offline-first mobile PWA for Mexican SINIIGA cattle ranch inventory featuring 100% in-browser Tesseract.js OCR + ZXing ISO/RFID camera ear-tag scanning and IndexedDB sync.
+- [Punto de Venta](https://pos.alacranium.com): Typed retail point-of-sale and inventory control system built with decoupled Effect TS services, Datastar SSE fragments, SQLite, and 5-minute Sudo PIN admin protection.
+- [Pulse Telemetry](https://pulse.alacranium.com): Self-hosted, privacy-first Umami v3.5.1 + PostgreSQL 16 analytics platform powering every *.alacranium.com property without third-party trackers.
+
+## Performance & Accessibility Re-Architectures
+
+- [AutosScan](https://autos-scan.alacranium.com): WCAG 2.1 AA re-architecture of Opinautos covering 96 vehicle makes, 2,521 models, and a zero-dependency interactive SVG fusebox and relay explorer backed by Go + Datastar SSE + singleflight.
+- [TV Azteca Re-Arch](https://azteca.alacranium.com): Server-driven OTT and 10-foot Android TV Leanback platform serving 19 live channels, 24-hour Mexico City EPG grids, and VOD without heavy client script waterfalls.
+- [Streaming Lab](https://streaming.alacranium.com): Go 1.24 + Datastar SSE experimental lab for live upstream fixture parsing, low-latency HLS proxying, and browser ClearKey MPEG-DASH playback.
+- [izzi TV Flow](https://alacranium.com/#portfolio): Local Go 1.24 + Datastar SSE re-architecture prototype parsing live Next.js RSC, Contentful JSON, and EPG payloads with honest WAF diagnostics.
+
+## Machine-Readable Documentation
+
+- [Full Knowledge Base (llms-full.txt)](https://alacranium.com/llms-full.txt): Complete technical dossier covering every Alacranium project, production architecture, infrastructure topology, and frequently asked questions.
+- [Sitemap](https://alacranium.com/sitemap.xml): XML sitemap with English and Spanish hreflang entries.
+- [Markdown Content Negotiation](https://alacranium.com/?format=md): Request `GET https://alacranium.com/` with `Accept: text/markdown` to receive this Markdown summary directly.

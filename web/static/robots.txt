@@ -1,0 +1,53 @@
+# Alacranium — https://alacranium.com
+# Machine-readable LLM & Agent index: https://alacranium.com/llms.txt
+# Full LLM knowledge base: https://alacranium.com/llms-full.txt
+
+User-agent: *
+Allow: /
+Disallow: /api/
+Disallow: /health
+
+# Explicitly welcome major search engines and AI answer / retrieval agents
+User-agent: Googlebot
+Allow: /
+
+User-agent: Bingbot
+Allow: /
+
+User-agent: OAI-SearchBot
+Allow: /
+
+User-agent: ChatGPT-User
+Allow: /
+
+User-agent: GPTBot
+Allow: /
+
+User-agent: ClaudeBot
+Allow: /
+
+User-agent: Claude-SearchBot
+Allow: /
+
+User-agent: Claude-User
+Allow: /
+
+User-agent: PerplexityBot
+Allow: /
+
+User-agent: Perplexity-User
+Allow: /
+
+User-agent: Applebot
+Allow: /
+
+User-agent: Applebot-Extended
+Allow: /
+
+User-agent: Google-Extended
+Allow: /
+
+User-agent: DuckAssistBot
+Allow: /
+
+Sitemap: https://alacranium.com/sitemap.xml

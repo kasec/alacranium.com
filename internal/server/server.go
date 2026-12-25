@@ -390,9 +390,34 @@ func NewHandler(cfg Config) http.Handler {
 		handleContact(w, r, cfg, guard, metrics)
 	})
 
+	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
+	})
+	mux.HandleFunc("GET /.well-known/llms.txt", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
+	})
+	mux.HandleFunc("GET /llms-full.txt", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "llms-full.txt", "text/markdown; charset=utf-8")
+	})
+	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "robots.txt", "text/plain; charset=utf-8")
+	})
+	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "sitemap.xml", "application/xml; charset=utf-8")
+	})
+	mux.HandleFunc("GET /site.webmanifest", func(w http.ResponseWriter, _ *http.Request) {
+		serveStaticDoc(w, fileFS, "site.webmanifest", "application/manifest+json; charset=utf-8")
+	})
+
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
 		cleanPath := path.Clean("/" + r.URL.Path)
 		if cleanPath == "/" || cleanPath == "/index.html" {
+			// Markdown for Agents: serve llms.txt directly when an AI agent requests text/markdown or ?format=md
+			if strings.EqualFold(r.URL.Query().Get("format"), "md") || prefersMarkdown(r.Header.Get("Accept")) {
+				w.Header().Add("Vary", "Accept")
+				serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
+				return
+			}
 			serveIndex(w, r, fileFS, cfg)
 			return
 		}
@@ -417,7 +442,58 @@ func NewHandler(cfg Config) http.Handler {
 	return securityHeaders(mux)
 }
 
-func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config) {
+func serveStaticDoc(w http.ResponseWriter, fileFS fs.FS, name, contentType string) {
+	raw, err := fs.ReadFile(fileFS, name)
+	if err != nil {
+		http.NotFound(w, nil)
+		return
+	}
+	w.Header().Set("Content-Type", contentType)
+	w.Header().Set("Cache-Control", "public, max-age=3600")
+	w.WriteHeader(http.StatusOK)
+	_, _ = w.Write(raw)
+}
+
+// prefersMarkdown returns true when an AI agent or HTTP client explicitly requests text/markdown
+// with priority over text/html (or without requesting text/html).
+func prefersMarkdown(accept string) bool {
+	if accept == "" || !strings.Contains(strings.ToLower(accept), "text/markdown") {
+		return false
+	}
+	mdQ, htmlQ := -1.0, -1.0
+	for _, part := range strings.Split(accept, ",") {
+		part = strings.TrimSpace(strings.ToLower(part))
+		if part == "" {
+			continue
+		}
+		media := part
+		q := 1.0
+		if semi := strings.IndexByte(part, ';'); semi >= 0 {
+			media = strings.TrimSpace(part[:semi])
+			for _, param := range strings.Split(part[semi+1:], ";") {
+				param = strings.TrimSpace(param)
+				if strings.HasPrefix(param, "q=") {
+					if parsed, err := strconv.ParseFloat(strings.TrimPrefix(param, "q="), 64); err == nil {
+						q = parsed
+					}
+				}
+			}
+		}
+		switch media {
+		case "text/markdown":
+			if q > mdQ {
+				mdQ = q
+			}
+		case "text/html":
+			if q > htmlQ {
+				htmlQ = q
+			}
+		}
+	}
+	return mdQ > 0 && mdQ >= htmlQ
+}
+
+func serveIndex(w http.ResponseWriter, r *http.Request, fileFS fs.FS, cfg Config) {
 	raw, err := fs.ReadFile(fileFS, "index.html")
 	if err != nil {
 		http.Error(w, "index.html not found", http.StatusInternalServerError)
@@ -425,7 +501,30 @@ func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config
 	}
 
 	version := html.EscapeString(cfg.Version)
+	isES := strings.EqualFold(r.URL.Query().Get("lang"), "es")
+
+	htmlLang := "en"
+	canonicalURL := "https://alacranium.com/"
+	metaTitle := "Alacranium - Engineering Studio &amp; Live Systems"
+	metaDesc := "Alacranium builds fast, self-hosted Go and Effect TS software, real-time MCP AI developer tools, and WCAG 2.1 AA web re-architectures."
+	ogLocale := "en_US"
+	ogLocaleAlt := "es_MX"
+	if isES {
+		htmlLang = "es"
+		canonicalURL = "https://alacranium.com/?lang=es"
+		metaTitle = "Alacranium - Estudio de Ingenieria y Sistemas en Vivo"
+		metaDesc = "Alacranium construye software autoalojado en Go y Effect TS, herramientas MCP en tiempo real para agentes de IA y re-arquitecturas web WCAG 2.1 AA."
+		ogLocale = "es_MX"
+		ogLocaleAlt = "en_US"
+	}
+
 	rendered := bytes.ReplaceAll(raw, []byte("__ASSET_VERSION__"), []byte(version))
+	rendered = bytes.ReplaceAll(rendered, []byte("__HTML_LANG__"), []byte(htmlLang))
+	rendered = bytes.ReplaceAll(rendered, []byte("__CANONICAL_URL__"), []byte(canonicalURL))
+	rendered = bytes.ReplaceAll(rendered, []byte("__META_TITLE__"), []byte(metaTitle))
+	rendered = bytes.ReplaceAll(rendered, []byte("__META_DESCRIPTION__"), []byte(metaDesc))
+	rendered = bytes.ReplaceAll(rendered, []byte("__OG_LOCALE__"), []byte(ogLocale))
+	rendered = bytes.ReplaceAll(rendered, []byte("__OG_LOCALE_ALT__"), []byte(ogLocaleAlt))
 
 	var telemetrySnippet []byte
 	if id := strings.TrimSpace(cfg.UmamiWebsiteID); id != "" {
@@ -441,6 +540,8 @@ func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config
 	w.Header().Set("Content-Type", "text/html; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-cache, no-store, must-revalidate")
 	w.Header().Set("Pragma", "no-cache")
+	w.Header().Add("Vary", "Accept")
+	w.Header().Set("Link", `</llms.txt>; rel="alternate"; type="text/markdown"; title="LLM Summary", </llms-full.txt>; rel="alternate"; type="text/markdown"; title="Full Knowledge Base", </sitemap.xml>; rel="sitemap"; type="application/xml"`)
 	w.WriteHeader(http.StatusOK)
 	_, _ = w.Write(rendered)
 }
