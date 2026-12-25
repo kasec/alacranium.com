@@ -1,0 +1,8 @@
+config:
+  alacranium-landing-infra:serverUuid: ty1t7svo5wcrak9zwhqumrmh
+  alacranium-landing-infra:domain: http://alacranium.com
+  alacranium-landing-infra:dockerImage: ghcr.io/kasec/alacranium.com
+  alacranium-landing-infra:imageTag: latest
+  alacranium-landing-infra:memoryLimit: 128m
+  alacranium-landing-infra:deployRevision: initial
+  alacranium-landing-infra:triggerDeploy: "true"

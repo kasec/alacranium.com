@@ -1,46 +1,45 @@
-# Welcome to Alacranium Landing Page
+# Alacranium Landing Page (`alacranium.com`)
 
-## Plan
+Bilingual (EN / ES) engineering studio landing page for **Alacranium**, built as a self-contained single-binary **Go (`net/http` + `embed.FS`) + modern HTML/CSS/ES6** application combining a **5-chapter 4K multi-plane 2.5D parallax experience** with an **interactive portfolio explorer, infrastructure topology inspector, and native `<dialog>` case-study & inquiry sheets**.
 
-Currently I have 2 objectives:
+## Multi-Stage Skills Workflow
 
-1. Test different models
-2. Test different approaches
+Built across six coordinated stages combining four skill systems:
 
-The goal is create the best landing page, clear, optimized and. fully functional
+1. **Org Discovery & Grounding (`deep-research` + `research-visuals`)** - Audited all live `*.alacranium.com` flagship products, performance re-architectures (`*-rev-eng`), and shared VPS infrastructure.
+2. **Visual Direction & Shot Plan (`gemini-frontend-design` + `nano-banana-parallax`)** - Obsidian basalt & brushed-titanium architectural aesthetic, 2 font families (`Space Grotesk` + `Plus Jakarta Sans`), strict 3-size body scale, zero decorative badges/eyebrows, and 5-scene Shot & Sightline Plan.
+3. **4K Multi-Plane Asset Pipeline (`nano-banana-parallax`)** - Five 4K (`3840x2160`) base plates (`z-scene`), ten alpha-cleaned RGBA `z-mid` & `z-near` depth planes (including a Z-sandwiched cover sculpture), and four solid-spine physical transition wipes (`wipe-column`, `wipe-beam`, `wipe-door-left`, `wipe-door-right`).
+4. **Modern CSS & Stage Engineering (`good-css` + `nano-banana-parallax`)** - Logical properties, `oklch()` + `light-dark()` + `color-scheme`, `.content-grid` breakouts, `subgrid` card alignment, CSS anchor-positioned sliding tab indicator, native `<dialog>` `@starting-style` transitions, `field-sizing: content`, and reversible scroll state with <= 6 active 4K textures.
+5. **Motion, Choreography & Mobile Native (`aiforui.dev`: `/animate`, `/choreograph`, `/mobile-native`, `/emil-design-eng`)** - Custom `ease-out` curves (`cubic-bezier(0.23, 1, 0.32, 1)`), `120ms` `:active` scale press feedback, `@media (hover: hover) and (pointer: fine)` gating, `font-size: max(16px, 1rem)` inputs, safe-area insets, and bottom-sheet mobile dialogs.
+6. **Stress Testing & Pixel-Contrast QA (`qa_capture.mjs` + `/break-ui`, `/fix-layout-shift`, `/review-animations`)** - Multi-viewport Playwright captures (`1440x900`, `1366x768`, `390x844`, `320x700`, `prefers-reduced-motion: reduce`), automated WCAG 2.1 pixel-contrast verification, throttled Slow 4G CLS verification, and dev-only `?data=worst` worst-case fixture toggle.
 
-We are a team with 3 members so the plan would be each one use a different model and obviosly a different approach.
+## Local Development
 
-Free Models Availables that I used
+```bash
+go test -race -count=1 ./...
+PORT=8080 go run ./cmd/server
+# Open http://localhost:8080
+# Dev-only /break-ui stress toggle: http://localhost:8080/?data=worst#portfolio
+```
 
-- GeminiCLI (CLI Tool)
-- QwenCode (CLI Tool)
-- Kiro (IDE by AWS Team)
+Hot-reload static files from disk during editing without recompiling:
 
-Approaches:
+```bash
+PORT=8080 ALACRANIUM_STATIC_DIR=./web/static go run ./cmd/server
+```
 
-The plan ideally is to avoid vibe coding an leverage from methologies/approaches already created.
+## Production Deployment (Coolify + Pulumi on `billar-vps-server`)
 
-- Get shit done
-- Kiro - uses AI-SDL and Spec driven under the hood
-- Spec driven github library
-
-Another tools/kills
-
-- https://skills.sh/
-- You can always search for any tools in different platforms like X and reddit or either online posts, these sometimes create skills or MCP for example: Remotion
-
-## Good reading
-
-- https://martinfowler.com/articles/exploring-gen-ai/sdd-3-tools.html
-- https://prod.d13rzhkk8cj2z0.amplifyapp.com/
-
-## Resources
-
-- https://github.blog/ai-and-ml/generative-ai/spec-driven-development-with-ai-get-started-with-a-new-open-source-toolkit/
-- https://github.com/gsd-build/get-shit-done
-- https://github.com/awslabs/aidlc-workflows
-
-## Success Cases
-- https://www.reddit.com/r/ClaudeAI/comments/1q4yjo0/get_shit_done_the_1_cc_framework_for_people_tired/
-    1. https://www.youtube.com/watch?v=8_7Sq6Vu0S4
+1. Push to `main` so `.github/workflows/deploy.yml` verifies, builds, and publishes `ghcr.io/kasec/alacranium.com:latest`.
+2. Provision Coolify resources via SSH loopback tunnel:
+   ```bash
+   cd infra
+   npm install
+   pulumi package add terraform-provider coolify-terraform/coolify
+   pulumi login --local
+   pulumi stack select prod --create
+   # With SSH tunnel to 127.0.0.1:18000 and COOLIFY_TOKEN exported:
+   COOLIFY_ENDPOINT="http://127.0.0.1:18000" PULUMI_CONFIG_PASSPHRASE="" pulumi up --stack prod --yes
+   ```
+3. Point Cloudflare Tunnel public hostname `alacranium.com` -> `http://127.0.0.1:80`.
+4. Optional: set `alacranium-landing-infra:umamiWebsiteId` in Pulumi config to enable non-blocking `pulse.alacranium.com` telemetry.

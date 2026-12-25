@@ -1,0 +1,22 @@
+# Build artifacts
+bin/
+dist/
+*.exe
+
+# Local tooling, raw 4K generation intermediates, and QA captures
+.workflow/
+tools/parallax/work/
+tools/parallax/scripts/node_modules/
+qa-captures/
+out/
+.env
+.env.*
+
+# Pulumi / Node
+infra/node_modules/
+infra/bin/
+infra/.pulumi/
+infra/sdks/
+
+# OS
+.DS_Store

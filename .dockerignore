@@ -1,0 +1,10 @@
+.git
+.gitignore
+.github
+.workflow
+bin
+infra
+qa-captures
+out
+tools
+*.md

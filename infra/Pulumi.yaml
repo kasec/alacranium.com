@@ -1,0 +1,12 @@
+name: alacranium-landing-infra
+runtime:
+  name: nodejs
+  options:
+    packagemanager: npm
+description: Coolify infrastructure as code for alacranium.com landing page
+packages:
+  coolify:
+    source: terraform-provider
+    version: 1.5.1
+    parameters:
+      - coolify-terraform/coolify
