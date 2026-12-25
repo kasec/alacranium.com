@@ -134,9 +134,24 @@ jobs:
             )
           fi
 
-          RESP=$(curl -fsS -X POST "${CURL_HEADERS[@]}" \
+          TMP_BODY=$(mktemp)
+          HTTP_CODE=$(curl -sS -o "${TMP_BODY}" -w "%{http_code}" -X POST "${CURL_HEADERS[@]}" \
             "${ENDPOINT%/}/api/v1/deploy?uuid=${COOLIFY_APP_UUID}&force=true")
-          echo "Deploy response: ${RESP}"
+          RESP=$(cat "${TMP_BODY}")
+          rm -f "${TMP_BODY}"
+
+          if [ "${HTTP_CODE}" != "200" ] && [ "${HTTP_CODE}" != "201" ]; then
+            echo "::error::Coolify deploy request failed with HTTP ${HTTP_CODE}: $(printf '%s' "${RESP}" | head -c 400)"
+            if [ "${HTTP_CODE}" = "302" ]; then
+              echo "::error::Hint: HTTP 302 indicates Cloudflare Access blocked the request — verify CF_ACCESS_CLIENT_ID, CF_ACCESS_CLIENT_SECRET, and a Service Auth policy on coolify.alacranium.com."
+            elif [ "${HTTP_CODE}" = "403" ]; then
+              echo "::error::Hint: HTTP 403 from Coolify usually means Allowed IPs is restricted — set Coolify Settings -> API -> Allowed IPs to 0.0.0.0 (or use VPS_SSH_KEY tunnel)."
+            elif [ "${HTTP_CODE}" = "401" ]; then
+              echo "::error::Hint: HTTP 401 means COOLIFY_TOKEN is invalid or missing deploy permission."
+            fi
+            exit 1
+          fi
+          echo "Deploy response (HTTP ${HTTP_CODE}): ${RESP}"
 
           DEPLOY_UUID=$(python3 -c '
           import json, sys
