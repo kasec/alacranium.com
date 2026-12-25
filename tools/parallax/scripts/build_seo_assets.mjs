@@ -13,7 +13,6 @@ const H = 630;
 
 const scenePath = path.resolve('web/static/assets/layers/s1-scene-3840.webp');
 const midPath = path.resolve('web/static/assets/layers/s1-mid-3840.webp');
-const faviconPath = path.resolve('web/static/assets/favicon.svg');
 const outOg = path.resolve('web/static/assets/og-cover.png');
 const outTouch = path.resolve('web/static/assets/apple-touch-icon.png');
 
@@ -22,36 +21,39 @@ const bgBuf = await sharp(scenePath)
   .resize(W, H, { fit: 'cover', position: 'centre' })
   .toBuffer();
 
-// 2. Resize Monolith Aperture midground sculpture and position cleanly on the right half
+// 2. Resize right-anchored Monolith Aperture midground sculpture
 const midBuf = await sharp(midPath)
-  .resize(1120, H, { fit: 'cover', position: 'centre' })
+  .resize(W, H, { fit: 'cover', position: 'centre' })
   .toBuffer();
 
-// 3. Typographic + Monolith Aperture SVG overlay with clean left scrim for WCAG AAA legibility
-const overlaySvg = `
+// 3a. Atmospheric nocturnal scrim strictly behind the brushed-titanium prism
+const scrimSvg = `
 <svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
   <defs>
     <linearGradient id="leftScrim" x1="0" y1="0" x2="1" y2="0">
-      <stop offset="0%" stop-color="#0b0e16" stop-opacity="0.94" />
-      <stop offset="52%" stop-color="#0d111a" stop-opacity="0.82" />
-      <stop offset="82%" stop-color="#0d111a" stop-opacity="0.22" />
-      <stop offset="100%" stop-color="#0d111a" stop-opacity="0.08" />
+      <stop offset="0%" stop-color="#090c14" stop-opacity="0.95" />
+      <stop offset="50%" stop-color="#0c101a" stop-opacity="0.86" />
+      <stop offset="78%" stop-color="#0d121e" stop-opacity="0.34" />
+      <stop offset="100%" stop-color="#0d121e" stop-opacity="0.14" />
     </linearGradient>
     <linearGradient id="bottomFade" x1="0" y1="0" x2="0" y2="1">
-      <stop offset="68%" stop-color="#0b0e16" stop-opacity="0" />
-      <stop offset="100%" stop-color="#0b0e16" stop-opacity="0.72" />
+      <stop offset="66%" stop-color="#090c14" stop-opacity="0" />
+      <stop offset="100%" stop-color="#090c14" stop-opacity="0.68" />
     </linearGradient>
   </defs>
-
   <rect width="${W}" height="${H}" fill="url(#leftScrim)" />
   <rect width="${W}" height="${H}" fill="url(#bottomFade)" />
+</svg>
+`;
 
-  <!-- Subtle architectural border frame -->
-  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.12" stroke-width="1" />
+// 3b. Crisp editorial typography & architectural frame strictly clear of the right prism (x <= 580)
+const textSvg = `
+<svg xmlns="http://www.w3.org/2000/svg" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">
+  <rect x="24" y="24" width="${W - 48}" height="${H - 48}" rx="12" fill="none" stroke="#ffffff" stroke-opacity="0.11" stroke-width="1" />
 
   <!-- Brand Mark + Wordmark -->
   <g transform="translate(72, 76)">
-    <rect width="40" height="40" rx="9" fill="#10131a" stroke="#ffffff" stroke-opacity="0.16" />
+    <rect width="40" height="40" rx="9" fill="#10131a" stroke="#ffffff" stroke-opacity="0.18" />
     <g transform="translate(4, 4)">
       <path d="M16 5L26.5 27H21.4L16 15.2L10.6 27H5.5L16 5Z" fill="#f3f5f8" />
       <path d="M16 19.6L19.2 27H12.8L16 19.6Z" fill="#3b82f6" />
@@ -67,17 +69,18 @@ const overlaySvg = `
   <text x="72" y="366" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400">Self-hosted Go &amp; Effect TS software, real-time MCP</text>
   <text x="72" y="398" fill="#cbd5e1" font-family="system-ui, -apple-system, 'Helvetica Neue', Arial, sans-serif" font-size="22" font-weight="400">developer tools, and fast web re-architectures.</text>
 
-  <!-- Bottom architectural metadata strip -->
-  <line x1="72" y1="510" x2="620" y2="510" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" />
-  <text x="72" y="550" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="18" font-weight="600">alacranium.com</text>
-  <text x="268" y="550" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="16">Go · Datastar SSE · Effect TS · Coolify · Pulumi</text>
+  <!-- Bottom architectural metadata strip (ends at x=560, clear of prism plinth) -->
+  <line x1="72" y1="504" x2="560" y2="504" stroke="#ffffff" stroke-opacity="0.18" stroke-width="1" />
+  <text x="72" y="544" fill="#60a5fa" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="17" font-weight="600">alacranium.com</text>
+  <text x="242" y="544" fill="#94a3b8" font-family="ui-monospace, SFMono-Regular, Menlo, monospace" font-size="15">Go · Datastar · Effect · Pulumi</text>
 </svg>
 `;
 
 await sharp(bgBuf)
   .composite([
-    { input: midBuf, left: 260, top: 0 },
-    { input: Buffer.from(overlaySvg), left: 0, top: 0 },
+    { input: Buffer.from(scrimSvg), left: 0, top: 0 },
+    { input: midBuf, left: 0, top: 0 },
+    { input: Buffer.from(textSvg), left: 0, top: 0 },
   ])
   .png({ compressionLevel: 9, palette: false })
   .toFile(outOg);

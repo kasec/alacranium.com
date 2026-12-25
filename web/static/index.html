@@ -319,12 +319,10 @@
       <div id="parallax-track" class="parallax-track">
         <div id="parallax-stage" class="parallax-stage">
           <div id="stage-frame" class="stage-frame">
-            <!-- Scene 1: Opening Cover with Monumental Z-Sandwiched Title -->
+            <!-- Scene 1: Opening Cover with Nocturnal Scrim + Right-Anchored Monolith Aperture Prism -->
             <div class="scene" id="scene-1" data-scene="1">
               <img class="layer z-scene" id="s1-scene" src="/assets/layers/s1-scene-3840.webp?v=__ASSET_VERSION__" alt="" width="3840" height="2160" fetchpriority="high" />
-              <div class="cover-title-plane" id="cover-title-plane">
-                <h1 class="cover-monumental">ALACRANIUM</h1>
-              </div>
+              <div class="scene-1-scrim" aria-hidden="true"></div>
               <img class="layer z-mid" id="s1-mid" src="/assets/layers/s1-mid-3840.webp?v=__ASSET_VERSION__" alt="" width="3840" height="2160" fetchpriority="high" />
               <img class="layer z-near" id="s1-near" src="/assets/layers/s1-near-3840.webp?v=__ASSET_VERSION__" alt="" width="3840" height="2160" fetchpriority="high" />
             </div>
@@ -367,7 +365,30 @@
           <!-- Editorial Copy Beats Positioned Strictly in Verified Open Pockets -->
           <div class="beats-layer">
             <div class="story-beat beat-cover" id="beat-1" data-beat="1">
-              <p class="cover-tagline" data-i18n="beat1Tagline">Self-hosted software, real-time developer tools, and fast web re-architectures.</p>
+              <div class="cover-brand" aria-label="Alacranium">
+                <span class="cover-brand-badge" aria-hidden="true">
+                  <svg viewBox="0 0 32 32" fill="none">
+                    <path d="M16 5L26.5 27H21.4L16 15.2L10.6 27H5.5L16 5Z" fill="#f3f5f8" />
+                    <path d="M16 19.6L19.2 27H12.8L16 19.6Z" fill="var(--accent-strong)" />
+                  </svg>
+                </span>
+                <span class="cover-brand-name">ALACRANIUM</span>
+              </div>
+
+              <div class="cover-main-copy">
+                <h1 class="cover-heading" data-i18n="coverHeading">Engineering Studio &amp; Live Systems</h1>
+                <p class="cover-tagline" data-i18n="beat1Tagline">Self-hosted Go &amp; Effect TS software, real-time MCP developer tools, and fast web re-architectures.</p>
+
+                <div class="cover-actions">
+                  <a href="#portfolio" class="stage-primary-btn" data-i18n="coverCtaPrimary">Explore live systems</a>
+                  <button type="button" id="open-contact-hero" class="stage-ghost-btn" data-i18n="navContact">Start a project</button>
+                </div>
+              </div>
+
+              <div class="cover-meta-strip">
+                <span class="cover-meta-domain">alacranium.com</span>
+                <span class="cover-meta-stack">Go · Datastar SSE · Effect TS · Coolify · Pulumi</span>
+              </div>
             </div>
 
             <div class="story-beat beat-left" id="beat-2" data-beat="2">

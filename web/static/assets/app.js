@@ -438,11 +438,12 @@ function renderStage(p, pastPx) {
       nearScale: 1.04, nearZoom: 0.18, nearTx: -1.0, nearTy: 1.0, nearPanX: -5.5, nearPanY: 2.2,
       nearBlur: 2.8,
     });
-    // Z-sandwiched monumental cover title drifts at mid-depth speed & fades as scroll begins
-    const titleFade = 1 - smoothstep(invLerp(0.04, 0.135, p));
-    const titleShift = isReducedMotion() ? 0 : -lp1 * 72;
-    coverTitleEl.style.opacity = titleFade.toFixed(3);
-    coverTitleEl.style.transform = `translate3d(${(isReducedMotion() ? 0 : ptrX * 0.35).toFixed(2)}%, ${titleShift.toFixed(1)}px, 0)`;
+    if (coverTitleEl) {
+      const titleFade = 1 - smoothstep(invLerp(0.04, 0.135, p));
+      const titleShift = isReducedMotion() ? 0 : -lp1 * 72;
+      coverTitleEl.style.opacity = titleFade.toFixed(3);
+      coverTitleEl.style.transform = `translate3d(${(isReducedMotion() ? 0 : ptrX * 0.35).toFixed(2)}%, ${titleShift.toFixed(1)}px, 0)`;
+    }
   }
 
   const lp2 = invLerp(T12.start, T23.end, p);
@@ -1065,7 +1066,7 @@ function rgbStringToHex(cssColor) {
 function updateQATextBoxes() {
   const boxes = [];
   const candidates = document.querySelectorAll(
-    '.cover-monumental, .story-beat.is-visible .cover-tagline, .story-beat.is-visible .beat-heading, .story-beat.is-visible .beat-body, .story-beat.is-visible .stage-primary-btn, .site-header[data-visible="true"] .brand-wordmark, .site-header[data-visible="true"] .header-cta'
+    '.story-beat.is-visible .cover-brand-name, .story-beat.is-visible .cover-heading, .story-beat.is-visible .cover-tagline, .story-beat.is-visible .cover-meta-domain, .story-beat.is-visible .cover-meta-stack, .story-beat.is-visible .stage-ghost-btn, .story-beat.is-visible .beat-heading, .story-beat.is-visible .beat-body, .story-beat.is-visible .stage-primary-btn, .site-header[data-visible="true"] .brand-wordmark, .site-header[data-visible="true"] .header-cta'
   );
   for (const el of candidates) {
     const cs = getComputedStyle(el);
@@ -1157,6 +1158,7 @@ async function boot() {
     }
   });
 
+  document.getElementById('open-contact-hero')?.addEventListener('click', () => openContactDialog('hero'));
   document.getElementById('open-contact-header')?.addEventListener('click', () => openContactDialog('header'));
   document.getElementById('open-contact-cta')?.addEventListener('click', () => openContactDialog('craft'));
   document.getElementById('project-prev')?.addEventListener('click', () => stepProjectDialog(-1));
