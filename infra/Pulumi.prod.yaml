@@ -4,6 +4,8 @@ config:
   alacranium-landing-infra:dockerImage: ghcr.io/kasec/alacranium.com
   alacranium-landing-infra:imageTag: latest
   alacranium-landing-infra:memoryLimit: 128m
-  alacranium-landing-infra:deployRevision: monolith-cachebust-1
+  alacranium-landing-infra:umamiWebsiteId: eaf01154-e650-4ecf-9914-e39148c75bf1
+  alacranium-landing-infra:umamiRecorderEnabled: "true"
+  alacranium-landing-infra:deployRevision: telemetry-robust-1
   alacranium-landing-infra:triggerDeploy: "true"
 encryptionsalt: v1:GZEkpWnMK5k=:v1:BrMOYmh1w3qDuGaQ:W4CtWQ2E2ckaXzWXtwMc7fYrM2oa0w==

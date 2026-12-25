@@ -11,6 +11,7 @@ const memoryLimit = config.get("memoryLimit") ?? "128m";
 const deployRevision = config.get("deployRevision") ?? "initial";
 const triggerDeploy = config.getBoolean("triggerDeploy") ?? true;
 const umamiWebsiteId = config.get("umamiWebsiteId") ?? "";
+const umamiRecorderEnabled = config.getBoolean("umamiRecorderEnabled") ?? true;
 const contactWebhookUrl = config.getSecret("contactWebhookUrl");
 const dataHostPath = config.get("dataHostPath") ?? "/mnt/data/alacranium-landing";
 const publicBaseUrl = domain.replace(/^http:\/\//, "https://");
@@ -189,7 +190,17 @@ if (umamiWebsiteId) {
         },
         { provider: coolifyProvider, dependsOn: [app] },
     );
-    envDeps.push(umamiEnv);
+    const umamiRecorderEnv = new coolify.EnvironmentVariable(
+        "alacranium-landing-env-umami-recorder",
+        {
+            applicationUuid: app.uuid,
+            key: "UMAMI_RECORDER_ENABLED",
+            value: umamiRecorderEnabled ? "true" : "false",
+            isLiteral: true,
+        },
+        { provider: coolifyProvider, dependsOn: [app] },
+    );
+    envDeps.push(umamiEnv, umamiRecorderEnv);
 }
 
 if (contactWebhookUrl) {
@@ -218,6 +229,7 @@ const deployment = triggerDeploy
                   deployRevision,
                   publicBaseUrl,
                   umamiWebsiteId,
+                  umamiRecorderEnabled: String(umamiRecorderEnabled),
               },
               timeouts: {
                   create: "10m",

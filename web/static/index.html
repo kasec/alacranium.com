@@ -367,13 +367,13 @@
 
         <div class="form-field">
           <label for="contact-name" data-i18n="fieldName">Name</label>
-          <input id="contact-name" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" enterkeyhint="next" />
+          <input id="contact-name" class="rr-mask" name="name" type="text" required minlength="2" maxlength="120" autocomplete="name" enterkeyhint="next" />
           <p class="field-error" data-error-for="name" aria-live="polite"></p>
         </div>
 
         <div class="form-field">
           <label for="contact-email" data-i18n="fieldEmail">Email</label>
-          <input id="contact-email" name="email" type="email" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" />
+          <input id="contact-email" class="rr-mask" name="email" type="email" required autocomplete="email" autocapitalize="none" autocorrect="off" enterkeyhint="next" />
           <p class="field-error" data-error-for="email" aria-live="polite"></p>
         </div>
 
@@ -390,7 +390,7 @@
         <div class="form-field">
           <label for="contact-message" data-i18n="fieldMessage">Project details</label>
           <div class="textarea-shell">
-            <textarea id="contact-message" name="message" required minlength="10" maxlength="2000" rows="3" enterkeyhint="send"></textarea>
+            <textarea id="contact-message" class="rr-mask" name="message" required minlength="10" maxlength="2000" rows="3" enterkeyhint="send"></textarea>
           </div>
           <p class="field-error" data-error-for="message" aria-live="polite"></p>
         </div>

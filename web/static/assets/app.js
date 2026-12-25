@@ -16,14 +16,167 @@ let currentDataFixture = DEV_DATA_MODE || 'demo'; // demo | worst | one | empty
 let activeProjectId = null;
 let contactToken = '';
 
+// Robust Pulse (Umami v3.5.1) behavioral & funnel telemetry state
+const SESSION_STARTED_AT = Date.now();
+const pendingTelemetry = [];
+const seenChapters = new Set();
+const seenSections = new Set();
+const viewedProjects = new Set();
+let maxChapterSeen = 0;
+let maxSectionSeen = 'stage';
+let telemetryFlushTimer = null;
+let engagementFlushed = false;
+let contactFormStarted = false;
+let contactFormSubmitted = false;
+
+const CHAPTER_NAMES = {
+  1: 'cover',
+  2: 'products',
+  3: 'speed',
+  4: 'craft',
+  5: 'closing',
+};
+
+function flushTelemetryQueue() {
+  if (!window.umami || typeof window.umami.track !== 'function') return false;
+  while (pendingTelemetry.length > 0) {
+    const [name, props] = pendingTelemetry.shift();
+    try {
+      window.umami.track(name, props);
+    } catch {
+      // Telemetry is strictly best-effort and never interrupts UX
+    }
+  }
+  return true;
+}
+
 function trackEvent(eventName, props = {}) {
+  if (IS_SCREENSHOT) return;
   try {
     if (window.umami && typeof window.umami.track === 'function') {
+      flushTelemetryQueue();
       window.umami.track(eventName, props);
+      return;
+    }
+    if (pendingTelemetry.length < 30) {
+      pendingTelemetry.push([eventName, props]);
+    }
+    if (!telemetryFlushTimer) {
+      let attempts = 0;
+      telemetryFlushTimer = setInterval(() => {
+        attempts += 1;
+        if (flushTelemetryQueue() || attempts >= 40) {
+          clearInterval(telemetryFlushTimer);
+          telemetryFlushTimer = null;
+        }
+      }, 250);
     }
   } catch {
     // Telemetry is strictly best-effort and never interrupts UX
   }
+}
+
+function recordChapterView(chapterNum) {
+  if (IS_SCREENSHOT || seenChapters.has(chapterNum)) return;
+  seenChapters.add(chapterNum);
+  if (chapterNum > maxChapterSeen) maxChapterSeen = chapterNum;
+  trackEvent('chapter-view', {
+    chapter: String(chapterNum),
+    name: CHAPTER_NAMES[chapterNum] || String(chapterNum),
+  });
+}
+
+function viewportClass() {
+  const w = window.innerWidth || 1280;
+  if (w < 640) return 'mobile';
+  if (w < 1024) return 'tablet';
+  return 'desktop';
+}
+
+function sendEngagementSummary() {
+  if (IS_SCREENSHOT || engagementFlushed) return;
+  engagementFlushed = true;
+  const engagedSec = Math.min(3600, Math.max(0, Math.round((Date.now() - SESSION_STARTED_AT) / 1000)));
+  trackEvent('engagement-summary', {
+    max_chapter: String(maxChapterSeen || 1),
+    max_section: maxSectionSeen,
+    engaged_sec: engagedSec,
+    projects_viewed: viewedProjects.size,
+    lang: currentLang,
+  });
+}
+
+function initRobustTelemetry() {
+  if (IS_SCREENSHOT) return;
+
+  // 1. Session environment snapshot (once per visit, zero PII)
+  trackEvent('session-env', {
+    lang: currentLang,
+    theme: document.documentElement.dataset.theme || 'dark',
+    viewport: viewportClass(),
+    reduced_motion: isReducedMotion() ? 'true' : 'false',
+    pointer: finePointerQuery.matches ? 'fine' : 'coarse',
+  });
+
+  // 2. Section reach milestones via IntersectionObserver
+  if ('IntersectionObserver' in window) {
+    const sectionOrder = { portfolio: 1, architecture: 2, craft: 3, footer: 4 };
+    const observer = new IntersectionObserver(
+      (entries) => {
+        for (const entry of entries) {
+          if (!entry.isIntersecting) continue;
+          const id = entry.target.id || 'footer';
+          if (seenSections.has(id)) continue;
+          seenSections.add(id);
+          if ((sectionOrder[id] || 0) >= (sectionOrder[maxSectionSeen] || 0)) {
+            maxSectionSeen = id;
+          }
+          trackEvent('section-view', { section: id, viewport: viewportClass() });
+          observer.unobserve(entry.target);
+        }
+      },
+      { threshold: 0.2 }
+    );
+    for (const sel of ['#portfolio', '#architecture', '#craft', '.site-footer']) {
+      const el = document.querySelector(sel);
+      if (el) observer.observe(el);
+    }
+  }
+
+  // 3. Delegated outbound link & key CTA click attribution
+  document.addEventListener('click', (e) => {
+    const link = e.target?.closest?.('a[href]');
+    if (!link) return;
+    const rawHref = link.getAttribute('href') || '';
+    if (rawHref.startsWith('#')) {
+      if (link.id === 'brand-home' || link.classList.contains('stage-primary-btn') || link.classList.contains('header-cta')) {
+        trackEvent('cta-click', {
+          target: rawHref,
+          source: link.id || (link.classList.contains('stage-primary-btn') ? 'stage-beat5' : 'header-nav'),
+        });
+      }
+      return;
+    }
+    try {
+      const url = new URL(link.href, window.location.origin);
+      if (url.origin !== window.location.origin) {
+        trackEvent('outbound-click', {
+          host: url.hostname,
+          source: link.id === 'project-dialog-link' ? 'dialog' : 'card',
+        });
+      }
+    } catch {
+      // Ignore malformed hrefs
+    }
+  });
+
+  // 4. Engagement summary on tab hide / page exit
+  document.addEventListener('visibilitychange', () => {
+    if (document.visibilityState === 'hidden') {
+      sendEngagementSummary();
+    }
+  });
+  window.addEventListener('pagehide', sendEngagementSummary);
 }
 
 async function fetchContactToken() {
@@ -215,6 +368,7 @@ function renderStage(p, pastPx) {
   // Scene activation & strict wipe-boundary masking (zero pre-wipe boundary flash!)
   if (p < T12.start) {
     setSceneVisibility(scenes[0], true, 1);
+    recordChapterView(1);
   } else if (p < T12.end) {
     // Transition 1 -> 2: Vertical solid titanium column sweeps right-to-left
     const t = smoothstep(invLerp(T12.start, T12.end, p));
@@ -226,6 +380,7 @@ function renderStage(p, pastPx) {
     setWipe(wipes.column, true, colTx, 0, 1.04);
   } else if (p < T23.start) {
     setSceneVisibility(scenes[1], true, 1);
+    recordChapterView(2);
   } else if (p < T23.end) {
     // Transition 2 -> 3: Horizontal titanium beam sweeps bottom-to-top
     const t = smoothstep(invLerp(T23.start, T23.end, p));
@@ -237,6 +392,7 @@ function renderStage(p, pastPx) {
     setWipe(wipes.beam, true, 0, beamTy, 1.04);
   } else if (p < T34.start) {
     setSceneVisibility(scenes[2], true, 1);
+    recordChapterView(3);
   } else if (p < T34.end) {
     // Transition 3 -> 4: Symmetrical machined blast doors close airtight, swap behind seam, then part
     const t = invLerp(T34.start, T34.end, p);
@@ -258,6 +414,7 @@ function renderStage(p, pastPx) {
     setWipe(wipes.doorRight, true, shift, 0, 1.02);
   } else if (p < T45.start) {
     setSceneVisibility(scenes[3], true, 1);
+    recordChapterView(4);
   } else if (p < T45.end) {
     // Transition 4 -> 5: Horizontal titanium soffit sweeps top-to-bottom revealing twilight pavilion
     const t = smoothstep(invLerp(T45.start, T45.end, p));
@@ -269,6 +426,7 @@ function renderStage(p, pastPx) {
     setWipe(wipes.beam, true, 0, beamTy, 1.04);
   } else {
     setSceneVisibility(scenes[4], true, 1);
+    recordChapterView(5);
   }
 
   // Within-scene depth choreography (asymmetric edge-clamp keeps cut borders offscreen)
@@ -547,7 +705,7 @@ function setFilter(nextFilter) {
   renderProjects();
 }
 
-function renderArchInspector(nodeKey, fromUser = false) {
+function renderArchInspector(nodeKey, fromUser = false, layout = 'desktop') {
   currentNode = ARCH_NODES[nodeKey] ? nodeKey : 'clients';
   const data = ARCH_NODES[currentNode][currentLang];
   const panel = document.getElementById('arch-inspector');
@@ -556,7 +714,7 @@ function renderArchInspector(nodeKey, fromUser = false) {
     n.setAttribute('aria-pressed', n.dataset.node === currentNode ? 'true' : 'false');
   });
   if (fromUser) {
-    trackEvent('arch-node-select', { node: currentNode });
+    trackEvent('arch-node-select', { node: currentNode, layout });
   }
 
   panel.textContent = '';
@@ -661,7 +819,13 @@ function populateProjectDialog(id) {
 
 function openProjectDialog(id) {
   populateProjectDialog(id);
-  trackEvent('project-inspect', { id });
+  const proj = getActiveProjects().find((p) => p.id === id);
+  viewedProjects.add(id);
+  trackEvent('project-inspect', {
+    id,
+    category: proj?.category || 'unknown',
+    source: 'card',
+  });
   if (!projectDialog.open) {
     projectDialog.showModal();
   }
@@ -674,11 +838,20 @@ function stepProjectDialog(dir) {
   if (list.length <= 1 || !activeProjectId) return;
   const idx = list.findIndex((p) => p.id === activeProjectId);
   const nextIdx = (idx + dir + list.length) % list.length;
-  populateProjectDialog(list[nextIdx].id);
+  const nextProj = list[nextIdx];
+  populateProjectDialog(nextProj.id);
+  viewedProjects.add(nextProj.id);
+  trackEvent('project-inspect', {
+    id: nextProj.id,
+    category: nextProj.category || 'unknown',
+    source: 'dialog-nav',
+  });
 }
 
-function openContactDialog() {
-  trackEvent('contact-open');
+function openContactDialog(source = 'cta') {
+  contactFormStarted = false;
+  contactFormSubmitted = false;
+  trackEvent('contact-open', { source, lang: currentLang });
   contactToken = '';
   fetchContactToken();
   if (!contactDialog.open) {
@@ -711,6 +884,19 @@ function setFieldErrors(errors = {}) {
   });
 }
 
+contactForm.addEventListener('input', () => {
+  if (!contactFormStarted) {
+    contactFormStarted = true;
+    trackEvent('contact-start', { lang: currentLang });
+  }
+});
+
+contactDialog.addEventListener('close', () => {
+  if (contactFormStarted && !contactFormSubmitted) {
+    trackEvent('contact-abandon', { lang: currentLang });
+  }
+});
+
 contactForm.addEventListener('submit', async (e) => {
   e.preventDefault();
   const dict = COPY[currentLang];
@@ -738,6 +924,10 @@ contactForm.addEventListener('submit', async (e) => {
   if (payload.message.length < 10) clientErrors.message = dict.contactErrMessage;
 
   if (Object.keys(clientErrors).length > 0) {
+    trackEvent('contact-validation-error', {
+      fields: Object.keys(clientErrors).join(','),
+      source: 'client',
+    });
     setFieldErrors(clientErrors);
     const firstKey = Object.keys(clientErrors)[0];
     const firstInput = contactForm.querySelector(`[name="${firstKey}"]`);
@@ -756,8 +946,14 @@ contactForm.addEventListener('submit', async (e) => {
     });
     const data = await res.json();
     if (!res.ok || !data.ok) {
-      trackEvent('contact-submit', { scope: payload.project, status: String(res.status) });
-      if (data.errors) setFieldErrors(data.errors);
+      trackEvent('contact-submit', { scope: payload.project, status: String(res.status), lang: currentLang });
+      if (data.errors) {
+        trackEvent('contact-validation-error', {
+          fields: Object.keys(data.errors).join(','),
+          source: 'server',
+        });
+        setFieldErrors(data.errors);
+      }
       if (data.message) {
         contactStatus.textContent = data.message;
         contactStatus.dataset.tone = 'err';
@@ -765,7 +961,8 @@ contactForm.addEventListener('submit', async (e) => {
       // Refresh single-use token if the previous one was rejected or consumed
       fetchContactToken();
     } else {
-      trackEvent('contact-submit', { scope: payload.project, status: 'ok' });
+      contactFormSubmitted = true;
+      trackEvent('contact-submit', { scope: payload.project, status: 'ok', lang: currentLang });
       contactStatus.textContent = data.message;
       contactStatus.dataset.tone = 'ok';
       contactForm.reset();
@@ -773,6 +970,7 @@ contactForm.addEventListener('submit', async (e) => {
       fetchContactToken();
     }
   } catch {
+    trackEvent('contact-submit', { scope: payload.project, status: 'network', lang: currentLang });
     contactStatus.textContent = dict.contactNetworkErr;
     contactStatus.dataset.tone = 'err';
   } finally {
@@ -936,7 +1134,8 @@ async function boot() {
   });
 
   document.querySelectorAll('.arch-node, .arch-mobile-node').forEach((node) => {
-    const activate = () => renderArchInspector(node.dataset.node, true);
+    const layout = node.classList.contains('arch-mobile-node') ? 'mobile' : 'desktop';
+    const activate = () => renderArchInspector(node.dataset.node, true, layout);
     node.addEventListener('click', activate);
     node.addEventListener('keydown', (e) => {
       if (e.key === 'Enter' || e.key === ' ') {
@@ -946,14 +1145,20 @@ async function boot() {
     });
   });
 
-  document.getElementById('project-dialog-link')?.addEventListener('click', () => {
+  document.getElementById('project-dialog-link')?.addEventListener('click', (e) => {
     if (activeProjectId) {
-      trackEvent('project-visit', { id: activeProjectId });
+      let host = '';
+      try {
+        host = new URL(e.currentTarget.href).hostname;
+      } catch {
+        host = '';
+      }
+      trackEvent('project-visit', { id: activeProjectId, host });
     }
   });
 
-  document.getElementById('open-contact-header')?.addEventListener('click', openContactDialog);
-  document.getElementById('open-contact-cta')?.addEventListener('click', openContactDialog);
+  document.getElementById('open-contact-header')?.addEventListener('click', () => openContactDialog('header'));
+  document.getElementById('open-contact-cta')?.addEventListener('click', () => openContactDialog('craft'));
   document.getElementById('project-prev')?.addEventListener('click', () => stepProjectDialog(-1));
   document.getElementById('project-next')?.addEventListener('click', () => stepProjectDialog(1));
 
@@ -1003,6 +1208,7 @@ async function boot() {
   await Promise.all(beat0Imgs.map(waitForImage));
   loaderEl.classList.add('is-ready');
   requestTick();
+  initRobustTelemetry();
 
   // Asynchronously warm-decode offscreen 4K layers after Beat 0 boots
   const allLayers = Array.from(document.querySelectorAll('.scene:not(#scene-1) img, .wipe-layer'));

@@ -17,23 +17,27 @@ import (
 var version = "dev"
 
 func main() {
-	logger := slog.New(slog.NewTextHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
+	logger := slog.New(slog.NewJSONHandler(os.Stdout, &slog.HandlerOptions{Level: slog.LevelInfo}))
 
 	port := os.Getenv("PORT")
 	if port == "" {
 		port = "8080"
 	}
 
+	recorderEnv := os.Getenv("UMAMI_RECORDER_ENABLED")
+	recorderEnabled := recorderEnv == "" || recorderEnv == "true" || recorderEnv == "1"
+
 	handler := server.NewHandler(server.Config{
-		Version:            version,
-		BaseURL:            os.Getenv("ALACRANIUM_BASE_URL"),
-		UmamiWebsiteID:     os.Getenv("UMAMI_WEBSITE_ID"),
-		StaticFS:           web.Static,
-		StaticDir:          os.Getenv("ALACRANIUM_STATIC_DIR"),
-		ContactSecret:      os.Getenv("CONTACT_SIGNING_SECRET"),
-		ContactStoragePath: os.Getenv("CONTACT_STORAGE_PATH"),
-		ContactWebhookURL:  os.Getenv("CONTACT_WEBHOOK_URL"),
-		Logger:             logger,
+		Version:              version,
+		BaseURL:              os.Getenv("ALACRANIUM_BASE_URL"),
+		UmamiWebsiteID:       os.Getenv("UMAMI_WEBSITE_ID"),
+		UmamiRecorderEnabled: recorderEnabled,
+		StaticFS:             web.Static,
+		StaticDir:            os.Getenv("ALACRANIUM_STATIC_DIR"),
+		ContactSecret:        os.Getenv("CONTACT_SIGNING_SECRET"),
+		ContactStoragePath:   os.Getenv("CONTACT_STORAGE_PATH"),
+		ContactWebhookURL:    os.Getenv("CONTACT_WEBHOOK_URL"),
+		Logger:               logger,
 	})
 
 	srv := &http.Server{

@@ -19,24 +19,48 @@ import (
 	"strconv"
 	"strings"
 	"sync"
+	"sync/atomic"
 	"time"
 )
 
 // Config configures the Alacranium landing page HTTP handler.
 type Config struct {
-	Version            string
-	BaseURL            string
-	UmamiWebsiteID     string
-	StaticFS           fs.FS
-	StaticDir          string // Optional disk override for local hot-reload
-	ContactSecret      string // HMAC secret for anti-bot form tokens (ephemeral random if empty)
-	ContactStoragePath string // Optional JSONL path for persisted inquiries (e.g. /data/inquiries.jsonl)
-	ContactWebhookURL  string // Optional webhook URL for real-time inquiry alerts
-	MinFormDwell       time.Duration
-	DisableMinDwell    bool // Test helper to bypass dwell delay in fast unit tests
-	RateLimitMax       int  // Max POST /api/contact per IP per window (default 5)
-	RateLimitWindow    time.Duration
-	Logger             *slog.Logger
+	Version              string
+	BaseURL              string
+	UmamiWebsiteID       string
+	UmamiRecorderEnabled bool // Enables Umami /recorder.js for session replays & heatmaps (server-controlled in Pulse UI)
+	StaticFS             fs.FS
+	StaticDir            string // Optional disk override for local hot-reload
+	ContactSecret        string // HMAC secret for anti-bot form tokens (ephemeral random if empty)
+	ContactStoragePath   string // Optional JSONL path for persisted inquiries (e.g. /data/inquiries.jsonl)
+	ContactWebhookURL    string // Optional webhook URL for real-time inquiry alerts
+	MinFormDwell         time.Duration
+	DisableMinDwell      bool // Test helper to bypass dwell delay in fast unit tests
+	RateLimitMax         int  // Max POST /api/contact per IP per window (default 5)
+	RateLimitWindow      time.Duration
+	Logger               *slog.Logger
+}
+
+type contactMetrics struct {
+	tokensIssued     atomic.Uint64
+	submissionsOK    atomic.Uint64
+	validationErrors atomic.Uint64
+	honeypotBlocked  atomic.Uint64
+	rateLimited      atomic.Uint64
+	tokenRejected    atomic.Uint64
+	originBlocked    atomic.Uint64
+}
+
+func (m *contactMetrics) snapshot() map[string]uint64 {
+	return map[string]uint64{
+		"tokens_issued":     m.tokensIssued.Load(),
+		"submissions_ok":    m.submissionsOK.Load(),
+		"validation_errors": m.validationErrors.Load(),
+		"honeypot_blocked":  m.honeypotBlocked.Load(),
+		"rate_limited":      m.rateLimited.Load(),
+		"token_rejected":    m.tokenRejected.Load(),
+		"origin_blocked":    m.originBlocked.Load(),
+	}
 }
 
 // ContactRequest represents an inquiry submitted via the native <dialog> form.
@@ -308,19 +332,33 @@ func NewHandler(cfg Config) http.Handler {
 		fileFS = sub
 	}
 
+	startedAt := time.Now().UTC()
+	metrics := &contactMetrics{}
 	guard := newContactGuard(cfg)
 	fileServer := http.FileServer(http.FS(fileFS))
 	mux := http.NewServeMux()
 
 	mux.HandleFunc("GET /health", func(w http.ResponseWriter, _ *http.Request) {
+		telemetryEnabled := strings.TrimSpace(cfg.UmamiWebsiteID) != ""
 		w.Header().Set("Content-Type", "application/json; charset=utf-8")
 		w.Header().Set("Cache-Control", "no-store")
 		_ = json.NewEncoder(w).Encode(map[string]any{
 			"status":            "ok",
 			"service":           "alacranium-landing",
 			"version":           cfg.Version,
-			"telemetry_enabled": strings.TrimSpace(cfg.UmamiWebsiteID) != "",
-			"storage_enabled":   strings.TrimSpace(cfg.ContactStoragePath) != "",
+			"started_at":        startedAt.Format(time.RFC3339),
+			"uptime_sec":        int64(time.Since(startedAt).Seconds()),
+			"telemetry_enabled": telemetryEnabled,
+			"telemetry": map[string]any{
+				"enabled":     telemetryEnabled,
+				"provider":    "pulse.alacranium.com",
+				"performance": telemetryEnabled,
+				"errors":      telemetryEnabled,
+				"recorder":    telemetryEnabled && cfg.UmamiRecorderEnabled,
+			},
+			"storage_enabled": strings.TrimSpace(cfg.ContactStoragePath) != "",
+			"webhook_enabled": strings.TrimSpace(cfg.ContactWebhookURL) != "",
+			"contact_metrics": metrics.snapshot(),
 		})
 	})
 
@@ -329,12 +367,14 @@ func NewHandler(cfg Config) http.Handler {
 		w.Header().Set("Cache-Control", "no-store")
 
 		if !guard.isSameOrigin(r) {
+			metrics.originBlocked.Add(1)
 			w.WriteHeader(http.StatusForbidden)
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": "forbidden_origin"})
 			return
 		}
 		ip := clientIP(r)
 		if !guard.allowToken(ip, time.Now().UTC()) {
+			metrics.rateLimited.Add(1)
 			w.Header().Set("Retry-After", "60")
 			w.WriteHeader(http.StatusTooManyRequests)
 			_ = json.NewEncoder(w).Encode(map[string]string{"error": "rate_limited"})
@@ -342,11 +382,12 @@ func NewHandler(cfg Config) http.Handler {
 		}
 
 		tok := guard.issueToken(time.Now().UTC())
+		metrics.tokensIssued.Add(1)
 		_ = json.NewEncoder(w).Encode(map[string]string{"token": tok})
 	})
 
 	mux.HandleFunc("POST /api/contact", func(w http.ResponseWriter, r *http.Request) {
-		handleContact(w, r, cfg, guard)
+		handleContact(w, r, cfg, guard, metrics)
 	})
 
 	mux.HandleFunc("GET /", func(w http.ResponseWriter, r *http.Request) {
@@ -389,7 +430,11 @@ func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config
 	var telemetrySnippet []byte
 	if id := strings.TrimSpace(cfg.UmamiWebsiteID); id != "" {
 		safeID := html.EscapeString(id)
-		telemetrySnippet = []byte(`<script async fetchpriority="low" src="https://pulse.alacranium.com/script.js" data-website-id="` + safeID + `" data-domains="alacranium.com,www.alacranium.com" data-errors="true"></script>`)
+		snippet := `<script async fetchpriority="low" src="https://pulse.alacranium.com/script.js" data-website-id="` + safeID + `" data-domains="alacranium.com,www.alacranium.com" data-performance="true" data-errors="true" data-release="` + version + `" data-environment="production" data-tag="alacranium-landing" data-do-not-track="true"></script>`
+		if cfg.UmamiRecorderEnabled {
+			snippet += "\n  " + `<script async fetchpriority="low" src="https://pulse.alacranium.com/recorder.js" data-website-id="` + safeID + `"></script>`
+		}
+		telemetrySnippet = []byte(snippet)
 	}
 	rendered = bytes.ReplaceAll(rendered, []byte("<!--__UMAMI_SCRIPT__-->"), telemetrySnippet)
 
@@ -400,12 +445,13 @@ func serveIndex(w http.ResponseWriter, _ *http.Request, fileFS fs.FS, cfg Config
 	_, _ = w.Write(rendered)
 }
 
-func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *contactGuard) {
+func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *contactGuard, metrics *contactMetrics) {
 	r.Body = http.MaxBytesReader(w, r.Body, 16<<10)
 	w.Header().Set("Content-Type", "application/json; charset=utf-8")
 	w.Header().Set("Cache-Control", "no-store")
 
 	if !guard.isSameOrigin(r) {
+		metrics.originBlocked.Add(1)
 		w.WriteHeader(http.StatusForbidden)
 		_ = json.NewEncoder(w).Encode(ContactResponse{
 			OK:      false,
@@ -450,6 +496,7 @@ func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *co
 
 	// 1. Sliding-window rate limit (per IP + global burst)
 	if ok, retryAfter := guard.allowPost(ip, now); !ok {
+		metrics.rateLimited.Add(1)
 		w.Header().Set("Retry-After", strconv.Itoa(retryAfter))
 		w.WriteHeader(http.StatusTooManyRequests)
 		msg := "Too many messages sent recently. Please wait a few minutes and try again."
@@ -462,6 +509,7 @@ func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *co
 
 	// 2. Honeypot trap: silently accept so automated bots do not adapt
 	if strings.TrimSpace(req.Website) != "" {
+		metrics.honeypotBlocked.Add(1)
 		cfg.Logger.Warn("contact_honeypot_triggered", "client_ip", ip)
 		msg := "Received. The Alacranium team will reply to your email shortly."
 		if isES {
@@ -474,6 +522,7 @@ func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *co
 
 	// 3. Server-signed one-time dwell token verification (anti-bot + anti-replay)
 	if ok, reason := guard.verifyAndConsumeToken(strings.TrimSpace(req.Token), now); !ok {
+		metrics.tokenRejected.Add(1)
 		cfg.Logger.Warn("contact_token_rejected", "reason", reason, "client_ip", ip)
 		w.WriteHeader(http.StatusBadRequest)
 		msg := "Please wait a moment and try submitting again."
@@ -516,6 +565,7 @@ func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *co
 	}
 
 	if len(errs) > 0 {
+		metrics.validationErrors.Add(1)
 		w.WriteHeader(http.StatusUnprocessableEntity)
 		_ = json.NewEncoder(w).Encode(ContactResponse{
 			OK:     false,
@@ -543,6 +593,8 @@ func handleContact(w http.ResponseWriter, r *http.Request, cfg Config, guard *co
 	if webhookURL := strings.TrimSpace(cfg.ContactWebhookURL); webhookURL != "" {
 		go dispatchWebhook(webhookURL, record, cfg.Logger)
 	}
+
+	metrics.submissionsOK.Add(1)
 
 	cfg.Logger.Info("contact_inquiry_received",
 		"name", req.Name,

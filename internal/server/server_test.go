@@ -48,9 +48,10 @@ func fetchToken(t *testing.T, h http.Handler) string {
 
 func TestHealthEndpoint(t *testing.T) {
 	h := server.NewHandler(server.Config{
-		Version:        "abc123",
-		UmamiWebsiteID: "umami-id-1",
-		StaticFS:       testFS(),
+		Version:              "abc123",
+		UmamiWebsiteID:       "umami-id-1",
+		UmamiRecorderEnabled: true,
+		StaticFS:             testFS(),
 	})
 
 	req := httptest.NewRequest(http.MethodGet, "/health", nil)
@@ -61,16 +62,26 @@ func TestHealthEndpoint(t *testing.T) {
 		t.Fatalf("expected 200, got %d", rec.Code)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, `"abc123"`) || !strings.Contains(body, `"telemetry_enabled":true`) {
-		t.Fatalf("unexpected health body: %s", body)
+	for _, want := range []string{
+		`"abc123"`,
+		`"telemetry_enabled":true`,
+		`"performance":true`,
+		`"errors":true`,
+		`"recorder":true`,
+		`"contact_metrics"`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("expected health body to contain %s, got: %s", want, body)
+		}
 	}
 }
 
 func TestIndexCachingAndStamping(t *testing.T) {
 	h := server.NewHandler(server.Config{
-		Version:        "sha-42",
-		UmamiWebsiteID: "site-uuid-123",
-		StaticFS:       testFS(),
+		Version:              "sha-42",
+		UmamiWebsiteID:       "site-uuid-123",
+		UmamiRecorderEnabled: true,
+		StaticFS:             testFS(),
 	})
 
 	req := httptest.NewRequest(http.MethodGet, "/", nil)
@@ -84,11 +95,18 @@ func TestIndexCachingAndStamping(t *testing.T) {
 		t.Fatalf("expected no-store cache header on index, got %q", cc)
 	}
 	body := rec.Body.String()
-	if !strings.Contains(body, "/assets/styles.css?v=sha-42") {
-		t.Fatalf("expected stamped asset version, got %s", body)
-	}
-	if !strings.Contains(body, `data-website-id="site-uuid-123"`) {
-		t.Fatalf("expected Umami script injected, got %s", body)
+	for _, want := range []string{
+		"/assets/styles.css?v=sha-42",
+		`data-website-id="site-uuid-123"`,
+		`data-performance="true"`,
+		`data-errors="true"`,
+		`data-release="sha-42"`,
+		`data-do-not-track="true"`,
+		`https://pulse.alacranium.com/recorder.js`,
+	} {
+		if !strings.Contains(body, want) {
+			t.Fatalf("expected index body to contain %s, got: %s", want, body)
+		}
 	}
 }
 
@@ -248,5 +266,23 @@ func TestContactAntiBotDefenses(t *testing.T) {
 	}
 	if recRate.Header().Get("Retry-After") == "" {
 		t.Fatalf("expected Retry-After header on 429")
+	}
+
+	// 5. Verify /health exposes anti-bot security counters
+	reqHealth := httptest.NewRequest(http.MethodGet, "/health", nil)
+	recHealth := httptest.NewRecorder()
+	h.ServeHTTP(recHealth, reqHealth)
+	var healthPayload struct {
+		ContactMetrics map[string]uint64 `json:"contact_metrics"`
+	}
+	if err := json.Unmarshal(recHealth.Body.Bytes(), &healthPayload); err != nil {
+		t.Fatalf("decode health: %v", err)
+	}
+	if healthPayload.ContactMetrics["origin_blocked"] != 1 ||
+		healthPayload.ContactMetrics["honeypot_blocked"] != 1 ||
+		healthPayload.ContactMetrics["token_rejected"] != 1 ||
+		healthPayload.ContactMetrics["rate_limited"] != 1 ||
+		healthPayload.ContactMetrics["tokens_issued"] != 1 {
+		t.Fatalf("unexpected contact_metrics: %+v", healthPayload.ContactMetrics)
 	}
 }
