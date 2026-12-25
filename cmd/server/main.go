@@ -31,11 +31,13 @@ func main() {
 		Version:              version,
 		BaseURL:              os.Getenv("ALACRANIUM_BASE_URL"),
 		UmamiWebsiteID:       os.Getenv("UMAMI_WEBSITE_ID"),
+		UmamiBotWebsiteID:    os.Getenv("UMAMI_BOT_WEBSITE_ID"),
 		UmamiRecorderEnabled: recorderEnabled,
 		StaticFS:             web.Static,
 		StaticDir:            os.Getenv("ALACRANIUM_STATIC_DIR"),
 		ContactSecret:        os.Getenv("CONTACT_SIGNING_SECRET"),
 		ContactStoragePath:   os.Getenv("CONTACT_STORAGE_PATH"),
+		BotStoragePath:       os.Getenv("BOT_STORAGE_PATH"),
 		ContactWebhookURL:    os.Getenv("CONTACT_WEBHOOK_URL"),
 		Logger:               logger,
 	})

@@ -11,6 +11,7 @@ const memoryLimit = config.get("memoryLimit") ?? "128m";
 const deployRevision = config.get("deployRevision") ?? "initial";
 const triggerDeploy = config.getBoolean("triggerDeploy") ?? true;
 const umamiWebsiteId = config.get("umamiWebsiteId") ?? "";
+const umamiBotWebsiteId = config.get("umamiBotWebsiteId") ?? "";
 const umamiRecorderEnabled = config.getBoolean("umamiRecorderEnabled") ?? true;
 const contactWebhookUrl = config.getSecret("contactWebhookUrl");
 const dataHostPath = config.get("dataHostPath") ?? "/mnt/data/alacranium-landing";
@@ -177,7 +178,18 @@ const storageEnv = new coolify.EnvironmentVariable(
     { provider: coolifyProvider, dependsOn: [app, dataMount] },
 );
 
-const envDeps: pulumi.Resource[] = [dataMount, portEnv, baseUrlEnv, storageEnv];
+const botStorageEnv = new coolify.EnvironmentVariable(
+    "alacranium-landing-env-bot-storage",
+    {
+        applicationUuid: app.uuid,
+        key: "BOT_STORAGE_PATH",
+        value: "/data/bot-crawls.jsonl",
+        isLiteral: true,
+    },
+    { provider: coolifyProvider, dependsOn: [app, dataMount] },
+);
+
+const envDeps: pulumi.Resource[] = [dataMount, portEnv, baseUrlEnv, storageEnv, botStorageEnv];
 
 if (umamiWebsiteId) {
     const umamiEnv = new coolify.EnvironmentVariable(
@@ -201,6 +213,20 @@ if (umamiWebsiteId) {
         { provider: coolifyProvider, dependsOn: [app] },
     );
     envDeps.push(umamiEnv, umamiRecorderEnv);
+}
+
+if (umamiBotWebsiteId) {
+    const umamiBotEnv = new coolify.EnvironmentVariable(
+        "alacranium-landing-env-umami-bot",
+        {
+            applicationUuid: app.uuid,
+            key: "UMAMI_BOT_WEBSITE_ID",
+            value: umamiBotWebsiteId,
+            isLiteral: true,
+        },
+        { provider: coolifyProvider, dependsOn: [app] },
+    );
+    envDeps.push(umamiBotEnv);
 }
 
 if (contactWebhookUrl) {
@@ -229,6 +255,7 @@ const deployment = triggerDeploy
                   deployRevision,
                   publicBaseUrl,
                   umamiWebsiteId,
+                  umamiBotWebsiteId,
                   umamiRecorderEnabled: String(umamiRecorderEnabled),
               },
               timeouts: {

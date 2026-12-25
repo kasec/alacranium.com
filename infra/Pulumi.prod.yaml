@@ -6,6 +6,6 @@ config:
   alacranium-landing-infra:memoryLimit: 128m
   alacranium-landing-infra:umamiWebsiteId: eaf01154-e650-4ecf-9914-e39148c75bf1
   alacranium-landing-infra:umamiRecorderEnabled: "true"
-  alacranium-landing-infra:deployRevision: telemetry-seo-hero-1
+  alacranium-landing-infra:deployRevision: full-telemetry-seo-hero-bots-1
   alacranium-landing-infra:triggerDeploy: "true"
 encryptionsalt: v1:GZEkpWnMK5k=:v1:BrMOYmh1w3qDuGaQ:W4CtWQ2E2ckaXzWXtwMc7fYrM2oa0w==

@@ -28,11 +28,14 @@ type Config struct {
 	Version              string
 	BaseURL              string
 	UmamiWebsiteID       string
-	UmamiRecorderEnabled bool // Enables Umami /recorder.js for session replays & heatmaps (server-controlled in Pulse UI)
+	UmamiBotWebsiteID    string // Optional separate Umami Website ID for server-side AI/LLM bot-crawl events
+	UmamiAPIEndpoint     string // Optional override for testing Umami relay (default https://pulse.alacranium.com/api/send)
+	UmamiRecorderEnabled bool   // Enables Umami /recorder.js for session replays & heatmaps (server-controlled in Pulse UI)
 	StaticFS             fs.FS
 	StaticDir            string // Optional disk override for local hot-reload
 	ContactSecret        string // HMAC secret for anti-bot form tokens (ephemeral random if empty)
 	ContactStoragePath   string // Optional JSONL path for persisted inquiries (e.g. /data/inquiries.jsonl)
+	BotStoragePath       string // Optional JSONL path for AI/search crawler audit logs (e.g. /data/bot-crawls.jsonl)
 	ContactWebhookURL    string // Optional webhook URL for real-time inquiry alerts
 	MinFormDwell         time.Duration
 	DisableMinDwell      bool // Test helper to bypass dwell delay in fast unit tests
@@ -334,6 +337,7 @@ func NewHandler(cfg Config) http.Handler {
 
 	startedAt := time.Now().UTC()
 	metrics := &contactMetrics{}
+	bots := newBotTracker(cfg)
 	guard := newContactGuard(cfg)
 	fileServer := http.FileServer(http.FS(fileFS))
 	mux := http.NewServeMux()
@@ -359,6 +363,7 @@ func NewHandler(cfg Config) http.Handler {
 			"storage_enabled": strings.TrimSpace(cfg.ContactStoragePath) != "",
 			"webhook_enabled": strings.TrimSpace(cfg.ContactWebhookURL) != "",
 			"contact_metrics": metrics.snapshot(),
+			"bot_metrics":     bots.snapshot(),
 		})
 	})
 
@@ -390,19 +395,24 @@ func NewHandler(cfg Config) http.Handler {
 		handleContact(w, r, cfg, guard, metrics)
 	})
 
-	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /llms.txt", func(w http.ResponseWriter, r *http.Request) {
+		bots.observe(r, "/llms.txt", "markdown")
 		serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
 	})
-	mux.HandleFunc("GET /.well-known/llms.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /.well-known/llms.txt", func(w http.ResponseWriter, r *http.Request) {
+		bots.observe(r, "/.well-known/llms.txt", "markdown")
 		serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
 	})
-	mux.HandleFunc("GET /llms-full.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /llms-full.txt", func(w http.ResponseWriter, r *http.Request) {
+		bots.observe(r, "/llms-full.txt", "markdown")
 		serveStaticDoc(w, fileFS, "llms-full.txt", "text/markdown; charset=utf-8")
 	})
-	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /robots.txt", func(w http.ResponseWriter, r *http.Request) {
+		bots.observe(r, "/robots.txt", "text")
 		serveStaticDoc(w, fileFS, "robots.txt", "text/plain; charset=utf-8")
 	})
-	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, _ *http.Request) {
+	mux.HandleFunc("GET /sitemap.xml", func(w http.ResponseWriter, r *http.Request) {
+		bots.observe(r, "/sitemap.xml", "xml")
 		serveStaticDoc(w, fileFS, "sitemap.xml", "application/xml; charset=utf-8")
 	})
 	mux.HandleFunc("GET /site.webmanifest", func(w http.ResponseWriter, _ *http.Request) {
@@ -414,10 +424,12 @@ func NewHandler(cfg Config) http.Handler {
 		if cleanPath == "/" || cleanPath == "/index.html" {
 			// Markdown for Agents: serve llms.txt directly when an AI agent requests text/markdown or ?format=md
 			if strings.EqualFold(r.URL.Query().Get("format"), "md") || prefersMarkdown(r.Header.Get("Accept")) {
+				bots.observe(r, "/", "markdown")
 				w.Header().Add("Vary", "Accept")
 				serveStaticDoc(w, fileFS, "llms.txt", "text/markdown; charset=utf-8")
 				return
 			}
+			bots.observe(r, "/", "html")
 			serveIndex(w, r, fileFS, cfg)
 			return
 		}

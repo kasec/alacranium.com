@@ -367,3 +367,98 @@ func TestSEOAndAgentEndpoints(t *testing.T) {
 		}
 	}
 }
+
+func TestBotAndLLMCrawlerTelemetry(t *testing.T) {
+	botLog := filepath.Join(t.TempDir(), "bot-crawls.jsonl")
+	relayHit := make(chan string, 4)
+	fakePulse := httptest.NewServer(http.HandlerFunc(func(w http.ResponseWriter, r *http.Request) {
+		var payload map[string]any
+		_ = json.NewDecoder(r.Body).Decode(&payload)
+		raw, _ := json.Marshal(payload)
+		relayHit <- string(raw)
+		w.WriteHeader(http.StatusOK)
+	}))
+	defer fakePulse.Close()
+
+	h := server.NewHandler(server.Config{
+		Version:           "bots-1",
+		StaticFS:          testFS(),
+		BotStoragePath:    botLog,
+		UmamiBotWebsiteID: "bot-site-uuid",
+		UmamiAPIEndpoint:  fakePulse.URL,
+	})
+
+	// 1. Anthropic ClaudeBot crawling /llms.txt
+	reqClaude := httptest.NewRequest(http.MethodGet, "/llms.txt", nil)
+	reqClaude.Header.Set("User-Agent", "Mozilla/5.0 AppleWebKit/537.36 (KHTML, like Gecko; compatible; ClaudeBot/1.0)")
+	reqClaude.Header.Set("CF-Connecting-IP", "198.51.100.42")
+	recClaude := httptest.NewRecorder()
+	h.ServeHTTP(recClaude, reqClaude)
+	if recClaude.Code != http.StatusOK {
+		t.Fatalf("expected 200 for ClaudeBot /llms.txt, got %d", recClaude.Code)
+	}
+
+	// 2. OpenAI OAI-SearchBot negotiating Markdown on /
+	reqOAI := httptest.NewRequest(http.MethodGet, "/", nil)
+	reqOAI.Header.Set("User-Agent", "OAI-SearchBot/1.0")
+	reqOAI.Header.Set("Accept", "text/markdown")
+	recOAI := httptest.NewRecorder()
+	h.ServeHTTP(recOAI, reqOAI)
+	if recOAI.Code != http.StatusOK {
+		t.Fatalf("expected 200 for OAI-SearchBot /, got %d", recOAI.Code)
+	}
+
+	// 3. Normal human browser on / must NOT count as a bot
+	reqHuman := httptest.NewRequest(http.MethodGet, "/", nil)
+	reqHuman.Header.Set("User-Agent", "Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/537.36 Chrome/131.0.0.0")
+	reqHuman.Header.Set("Accept", "text/html")
+	h.ServeHTTP(httptest.NewRecorder(), reqHuman)
+
+	// 4. Verify /health bot_metrics
+	recHealth := httptest.NewRecorder()
+	h.ServeHTTP(recHealth, httptest.NewRequest(http.MethodGet, "/health", nil))
+	var health struct {
+		BotMetrics struct {
+			TotalCrawls        uint64            `json:"total_crawls"`
+			LLMsTxtHits        uint64            `json:"llms_txt_hits"`
+			MarkdownNegotiated uint64            `json:"markdown_negotiated"`
+			StorageEnabled     bool              `json:"storage_enabled"`
+			PulseRelayEnabled  bool              `json:"pulse_relay_enabled"`
+			ByVendor           map[string]uint64 `json:"by_vendor"`
+			ByBot              map[string]uint64 `json:"by_bot"`
+		} `json:"bot_metrics"`
+	}
+	if err := json.Unmarshal(recHealth.Body.Bytes(), &health); err != nil {
+		t.Fatalf("decode health: %v", err)
+	}
+	if health.BotMetrics.TotalCrawls != 2 ||
+		health.BotMetrics.LLMsTxtHits != 1 ||
+		health.BotMetrics.MarkdownNegotiated != 1 ||
+		!health.BotMetrics.StorageEnabled ||
+		!health.BotMetrics.PulseRelayEnabled ||
+		health.BotMetrics.ByVendor["Anthropic"] != 1 ||
+		health.BotMetrics.ByVendor["OpenAI"] != 1 ||
+		health.BotMetrics.ByBot["ClaudeBot"] != 1 ||
+		health.BotMetrics.ByBot["OAI-SearchBot"] != 1 {
+		t.Fatalf("unexpected bot_metrics: %+v", health.BotMetrics)
+	}
+
+	// 5. Verify persistent JSONL file written
+	saved, err := os.ReadFile(botLog)
+	if err != nil {
+		t.Fatalf("expected bot-crawls.jsonl written: %v", err)
+	}
+	if !strings.Contains(string(saved), `"bot":"ClaudeBot"`) || !strings.Contains(string(saved), `"bot":"OAI-SearchBot"`) {
+		t.Fatalf("unexpected bot log contents: %s", string(saved))
+	}
+
+	// 6. Verify async Pulse Umami relay received events
+	select {
+	case msg := <-relayHit:
+		if !strings.Contains(msg, `"name":"bot-crawl"`) || !strings.Contains(msg, `"bot-site-uuid"`) {
+			t.Fatalf("unexpected pulse relay payload: %s", msg)
+		}
+	case <-time.After(2 * time.Second):
+		t.Fatalf("expected async Umami bot relay call")
+	}
+}
