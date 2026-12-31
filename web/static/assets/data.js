@@ -47,7 +47,7 @@ export const COPY = {
     faq2Q: 'How does Alacranium re-architect slow legacy websites?',
     faq2A: 'We replace heavy client-side JavaScript bundles and third-party waterfalls with compiled Go backends streaming compact HTML fragments over Datastar SSE, paired with in-memory TTL caching and singleflight deduplication.',
     faq3Q: 'How do AI coding agents connect to Designobo?',
-    faq3A: 'Designobo (design.alacranium.com) exposes a native Model Context Protocol (MCP) server over SSE so agents like Claude Code, Cursor, and Windsurf can generate, edit, and animate live UI screens in real time.',
+    faq3A: 'Designobo (design-demo.alacranium.com) exposes a native Model Context Protocol (MCP) server over SSE so agents like Claude Code, Cursor, and Windsurf can generate, edit, and animate live UI screens in real time.',
     faq4Q: 'How are Alacranium services deployed and monitored?',
     faq4A: 'Every service is defined declaratively with Pulumi TypeScript, verified and built in GitHub Actions to GHCR, deployed onto self-hosted Coolify behind Cloudflare Edge with /health checks, and measured by first-party Umami telemetry at pulse.alacranium.com.',
     faq5Q: 'Where is Alacranium based and which regions do you serve?',
@@ -149,7 +149,7 @@ export const COPY = {
     faq2Q: 'Como re-arquitectura Alacranium sitios web legados lentos?',
     faq2A: 'Sustituimos paquetes JavaScript pesados y cascadas de scripts por backends compilados en Go que transmiten fragmentos HTML compactos via Datastar SSE, con cache TTL en memoria y deduplicacion singleflight.',
     faq3Q: 'Como se conectan agentes de IA a Designobo?',
-    faq3A: 'Designobo (design.alacranium.com) expone un servidor nativo Model Context Protocol (MCP) sobre SSE para que agentes como Claude Code, Cursor y Windsurf creen, editen y animen pantallas UI en vivo.',
+    faq3A: 'Designobo (design-demo.alacranium.com) expone un servidor nativo Model Context Protocol (MCP) sobre SSE para que agentes como Claude Code, Cursor y Windsurf creen, editen y animen pantallas UI en vivo.',
     faq4Q: 'Como se despliegan y monitorean los servicios de Alacranium?',
     faq4A: 'Cada servicio se define de forma declarativa en Pulumi TypeScript, se valida y compila en GitHub Actions hacia GHCR, se despliega en Coolify detras de Cloudflare Edge con pruebas /health y se mide en pulse.alacranium.com.',
     faq5Q: 'Donde opera Alacranium y que regiones atiende?',
@@ -215,14 +215,14 @@ export const PROJECTS = [
     id: 'designobo',
     category: 'flagship',
     name: 'Designobo',
-    domain: 'design.alacranium.com',
-    url: 'https://design.alacranium.com',
+    domain: 'design-demo.alacranium.com',
+    url: 'https://design-demo.alacranium.com',
     repoUrl: 'https://github.com/kasec/designobo',
     stack: ['Go', 'MCP', 'SSE', 'Coolify', 'Pulumi'],
     en: {
       role: 'Real-time visual canvas for AI coding agents',
       summary: 'Interactive UI prototype canvas controlled live by Claude Code, Cursor, Windsurf, or any MCP-compatible coding agent.',
-      access: 'Live on design.alacranium.com behind Cloudflare Access for the UI, with Bearer-authenticated /mcp/* endpoints.',
+      access: 'Public sample sandbox live on design-demo.alacranium.com (built from open-source kasec/designobo with sample projects only).',
       highlights: [
         'Streams live HTML prototype screens and choreographed animations directly from AI coding agents over SSE.',
         'Native Model Context Protocol (MCP) server with SSE keepalive pings tuned for Cloudflare Tunnel.',
@@ -232,7 +232,7 @@ export const PROJECTS = [
     es: {
       role: 'Lienzo visual en tiempo real para agentes de IA',
       summary: 'Lienzo interactivo de prototipos UI controlado en vivo por Claude Code, Cursor, Windsurf o cualquier agente compatible con MCP.',
-      access: 'Activo en design.alacranium.com con Cloudflare Access en interfaz y autenticacion Bearer para rutas /mcp/*.',
+      access: 'Sandbox publico con proyectos de ejemplo en design-demo.alacranium.com (desde el repo abierto kasec/designobo).',
       highlights: [
         'Genera pantallas interactivas y animaciones coreografiadas en vivo desde agentes de programacion por SSE.',
         'Servidor nativo Model Context Protocol (MCP) con pings keepalive ajustados para Cloudflare Tunnel.',
@@ -302,14 +302,14 @@ export const PROJECTS = [
     id: 'ganado-app',
     category: 'flagship',
     name: 'Ganado App',
-    domain: 'ganado.alacranium.com',
-    url: 'https://ganado.alacranium.com',
+    domain: 'ganado-demo.alacranium.com',
+    url: 'https://ganado-demo.alacranium.com',
     repoUrl: 'https://github.com/kasec/ganado-app',
     stack: ['Datastar SSE', 'PWA', 'Tesseract.js', 'ZXing', 'IndexedDB'],
     en: {
       role: 'Offline-first SINIIGA cattle ranch inventory',
       summary: 'Mobile PWA for field livestock tracking with in-browser camera OCR and barcode reading for official Mexican SINIIGA ear tags.',
-      access: 'Live on ganado.alacranium.com with offline Service Worker caching and batch sync.',
+      access: 'Public demo live on ganado-demo.alacranium.com (seeded with fictional ranch data from kasec/ganado-app).',
       highlights: [
         '100% in-browser camera scanner combining Tesseract.js OCR and ZXing ISO/RFID barcode decoding with torch control.',
         'Normalizes 14-character SINIIGA tags (MX 00 14 ...), ISO 48400 codes, and 4-digit visual ranch tags from noisy OCR.',
@@ -319,7 +319,7 @@ export const PROJECTS = [
     es: {
       role: 'Inventario ganadero bovino SINIIGA sin conexion',
       summary: 'PWA movil para control de ganado en potrero con escaner de camara OCR y codigo de barras para aretes oficiales SINIIGA.',
-      access: 'Activo en ganado.alacranium.com con Service Worker offline y sincronizacion por lotes.',
+      access: 'Demo publica activa en ganado-demo.alacranium.com (con datos ficticios de ejemplo desde kasec/ganado-app).',
       highlights: [
         'Escaner movil 100% en navegador con Tesseract.js OCR, lectura ISO/RFID via ZXing y control de linterna.',
         'Normaliza y valida aretes SINIIGA de 14 caracteres, codigos ISO 48400 y aretes visuales cortos ante ruido OCR.',
@@ -331,14 +331,14 @@ export const PROJECTS = [
     id: 'punto-de-venta',
     category: 'flagship',
     name: 'Punto de Venta',
-    domain: 'pos.alacranium.com',
-    url: 'https://pos.alacranium.com',
+    domain: 'pos-demo.alacranium.com',
+    url: 'https://pos-demo.alacranium.com',
     repoUrl: 'https://github.com/kasec/punto-de-venta',
     stack: ['Effect TS', 'Datastar SSE', 'SQLite', 'Docker', 'Pulumi'],
     en: {
       role: 'Typed point-of-sale and inventory control',
       summary: 'Fast retail checkout and stock management built with decoupled Effect TS services, Datastar HTML fragments, and SQLite.',
-      access: 'Live on pos.alacranium.com on self-hosted Coolify Docker infrastructure.',
+      access: 'Public demo live on pos-demo.alacranium.com (demo grocery catalog, admin PIN 1234, from kasec/punto-de-venta).',
       highlights: [
         'Decoupled domain services built with Effect TS Context.Tag and Layer dependency injection.',
         'Instant product search, live cart totals, automatic cash change calculation, and on-screen receipts.',
@@ -348,7 +348,7 @@ export const PROJECTS = [
     es: {
       role: 'Punto de venta y control de inventario tipado',
       summary: 'Cobro rapido y gestion de stock construidos con servicios desacoplados en Effect TS, fragmentos Datastar y SQLite.',
-      access: 'Activo en pos.alacranium.com sobre infraestructura Docker autoalojada en Coolify.',
+      access: 'Demo publica activa en pos-demo.alacranium.com (catalogo de ejemplo, PIN admin 1234, desde kasec/punto-de-venta).',
       highlights: [
         'Servicios de dominio desacoplados con Context.Tag y Layer en Effect TS.',
         'Busqueda instantanea de productos, carrito reactivo, calculo automatico de cambio y ticket en pantalla.',

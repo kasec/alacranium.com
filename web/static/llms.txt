@@ -13,11 +13,11 @@
 
 ## Flagship Live Systems
 
-- [Designobo](https://design.alacranium.com) ([GitHub](https://github.com/kasec/designobo)): Real-time visual prototype canvas controlled live by AI coding agents (Claude Code, Cursor, Windsurf) via native Model Context Protocol (MCP) and Server-Sent Events.
+- [Designobo](https://design-demo.alacranium.com) ([GitHub](https://github.com/kasec/designobo)): Real-time visual prototype canvas controlled live by AI coding agents (Claude Code, Cursor, Windsurf) via native Model Context Protocol (MCP) and Server-Sent Events.
 - [Kaiboard](https://kaiboard.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/kaiboard)): Local-first adaptive touch-typing trainer and article study platform shipped as a zero-dependency Go binary with Google OAuth and atomic persistence.
 - [Bubble League](https://bubble-league.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/bubble-league)): Server-authoritative 125-cell (5x25) isometric multiplayer arena game built with Go, Datastar SSE CQRS, and 2.5D parallax stages inside a 128 MB RAM container.
-- [Ganado App](https://ganado.alacranium.com) ([GitHub](https://github.com/kasec/ganado-app)): Offline-first mobile PWA for Mexican SINIIGA cattle ranch inventory featuring 100% in-browser Tesseract.js OCR + ZXing ISO/RFID camera ear-tag scanning and IndexedDB sync.
-- [Punto de Venta](https://pos.alacranium.com) ([GitHub](https://github.com/kasec/punto-de-venta)): Typed retail point-of-sale and inventory control system built with decoupled Effect TS services, Datastar SSE fragments, SQLite, and 5-minute Sudo PIN admin protection.
+- [Ganado App](https://ganado-demo.alacranium.com) ([GitHub](https://github.com/kasec/ganado-app)): Offline-first mobile PWA for Mexican SINIIGA cattle ranch inventory featuring 100% in-browser Tesseract.js OCR + ZXing ISO/RFID camera ear-tag scanning and IndexedDB sync.
+- [Punto de Venta](https://pos-demo.alacranium.com) ([GitHub](https://github.com/kasec/punto-de-venta)): Typed retail point-of-sale and inventory control system built with decoupled Effect TS services, Datastar SSE fragments, SQLite, and 5-minute Sudo PIN admin protection.
 - [Pulse Telemetry](https://pulse.alacranium.com): Self-hosted, privacy-first Umami v3.5.1 + PostgreSQL 16 analytics platform powering every *.alacranium.com property without third-party trackers.
 
 ## Performance & Accessibility Re-Architectures
