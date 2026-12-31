@@ -23,6 +23,7 @@
 
 ### Designobo
 - **URL:** https://design.alacranium.com
+- **Source:** https://github.com/kasec/designobo
 - **Role:** Real-time visual canvas for AI coding agents
 - **Stack:** Go, MCP, SSE, Coolify, Pulumi
 - **Summary:** Interactive UI prototype canvas controlled live by Claude Code, Cursor, Windsurf, or any MCP-compatible coding agent.
@@ -34,6 +35,7 @@
 
 ### Kaiboard
 - **URL:** https://kaiboard.alacranium.com
+- **Source:** https://github.com/Azael-Tech-Training/kaiboard
 - **Role:** Local-first touch typing and article learning platform
 - **Stack:** Go, SSE, Vanilla HTML5/CSS/ES6, Google OAuth, Coolify
 - **Summary:** Adaptive touch-typing trainer and web article study platform inspired by Keybr, packaged as a zero-dependency Go binary.
@@ -44,6 +46,7 @@
 
 ### Bubble League
 - **URL:** https://bubble-league.alacranium.com
+- **Source:** https://github.com/Azael-Tech-Training/bubble-league
 - **Role:** 125-cell isometric multiplayer arena game
 - **Stack:** Go, Datastar SSE, CQRS, 2.5D Parallax, Pulumi
 - **Summary:** Real-time 5x25 five-zone isometric arena built with Go + Datastar SSE CQRS and layered 2.5D parallax stages inside a 128 MB RAM container.
@@ -54,6 +57,7 @@
 
 ### Ganado App
 - **URL:** https://ganado.alacranium.com
+- **Source:** https://github.com/kasec/ganado-app
 - **Role:** Offline-first SINIIGA cattle ranch inventory PWA
 - **Stack:** Datastar SSE, PWA, Tesseract.js, ZXing, IndexedDB
 - **Summary:** Mobile PWA for field livestock tracking with in-browser camera OCR and barcode reading for official Mexican SINIIGA ear tags.
@@ -64,6 +68,7 @@
 
 ### Punto de Venta
 - **URL:** https://pos.alacranium.com
+- **Source:** https://github.com/kasec/punto-de-venta
 - **Role:** Typed point-of-sale and inventory control
 - **Stack:** Effect TS, Datastar SSE, SQLite, Docker, Pulumi
 - **Summary:** Fast retail checkout and stock management built with decoupled Effect TS services, Datastar HTML fragments, and SQLite.
@@ -88,6 +93,7 @@
 
 ### AutosScan
 - **URL:** https://autos-scan.alacranium.com
+- **Source:** https://github.com/Azael-Tech-Training/auto-scan-rev-eng
 - **Role:** Automotive diagnostics & interactive fusebox explorer
 - **Stack:** Go, Datastar SSE, SVG Vector Engine, singleflight, WCAG 2.1 AA
 - **Summary:** High-performance WCAG 2.1 AA re-architecture of Opinautos covering 96 makes, 2,521 models, and a zero-dependency SVG fusebox engine.
@@ -98,6 +104,7 @@
 
 ### TV Azteca Re-Arch
 - **URL:** https://azteca.alacranium.com
+- **Source:** https://github.com/Azael-Tech-Training/azteca-rev-eng
 - **Role:** Server-driven OTT & 10-foot Android TV platform
 - **Stack:** Go, Datastar SSE, GraphQL BFF, HLS, Android TV 10ft
 - **Summary:** Re-architecture of TV Azteca OTT serving 19 live channels, 24-hour EPG grids, and VOD without 250-script client waterfalls.
@@ -108,12 +115,13 @@
 
 ### Streaming Lab
 - **URL:** https://streaming.alacranium.com
+- **Source:** https://github.com/Azael-Tech-Training/pirlo-rev-eng
 - **Role:** Live sports streaming and playback protocol lab
 - **Stack:** Go 1.24, Datastar SSE, HLS Proxy, ClearKey DASH
 - **Summary:** Experimental Go 1.24 + Datastar playground for upstream fixture parsing, HLS proxying, and browser ClearKey MPEG-DASH playback.
 
 ### izzi TV Flow
-- **Status:** Local engineering prototype (not deployed publicly)
+- **URL:** https://izzi.alacranium.com
 - **Role:** Real-time HTTP channel catalog and EPG architecture
 - **Stack:** Go 1.24, Datastar SSE, Multi-Format Parsers, singleflight
 - **Summary:** Two-step TV discovery re-architecture parsing live Next.js App Router RSC payloads, Contentful JSON, and EPG schedules with honest WAF diagnostics (surfaces clean HTTP 502 rather than evading controls).

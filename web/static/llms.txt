@@ -13,19 +13,19 @@
 
 ## Flagship Live Systems
 
-- [Designobo](https://design.alacranium.com): Real-time visual prototype canvas controlled live by AI coding agents (Claude Code, Cursor, Windsurf) via native Model Context Protocol (MCP) and Server-Sent Events.
-- [Kaiboard](https://kaiboard.alacranium.com): Local-first adaptive touch-typing trainer and article study platform shipped as a zero-dependency Go binary with Google OAuth and atomic persistence.
-- [Bubble League](https://bubble-league.alacranium.com): Server-authoritative 125-cell (5x25) isometric multiplayer arena game built with Go, Datastar SSE CQRS, and 2.5D parallax stages inside a 128 MB RAM container.
-- [Ganado App](https://ganado.alacranium.com): Offline-first mobile PWA for Mexican SINIIGA cattle ranch inventory featuring 100% in-browser Tesseract.js OCR + ZXing ISO/RFID camera ear-tag scanning and IndexedDB sync.
-- [Punto de Venta](https://pos.alacranium.com): Typed retail point-of-sale and inventory control system built with decoupled Effect TS services, Datastar SSE fragments, SQLite, and 5-minute Sudo PIN admin protection.
+- [Designobo](https://design.alacranium.com) ([GitHub](https://github.com/kasec/designobo)): Real-time visual prototype canvas controlled live by AI coding agents (Claude Code, Cursor, Windsurf) via native Model Context Protocol (MCP) and Server-Sent Events.
+- [Kaiboard](https://kaiboard.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/kaiboard)): Local-first adaptive touch-typing trainer and article study platform shipped as a zero-dependency Go binary with Google OAuth and atomic persistence.
+- [Bubble League](https://bubble-league.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/bubble-league)): Server-authoritative 125-cell (5x25) isometric multiplayer arena game built with Go, Datastar SSE CQRS, and 2.5D parallax stages inside a 128 MB RAM container.
+- [Ganado App](https://ganado.alacranium.com) ([GitHub](https://github.com/kasec/ganado-app)): Offline-first mobile PWA for Mexican SINIIGA cattle ranch inventory featuring 100% in-browser Tesseract.js OCR + ZXing ISO/RFID camera ear-tag scanning and IndexedDB sync.
+- [Punto de Venta](https://pos.alacranium.com) ([GitHub](https://github.com/kasec/punto-de-venta)): Typed retail point-of-sale and inventory control system built with decoupled Effect TS services, Datastar SSE fragments, SQLite, and 5-minute Sudo PIN admin protection.
 - [Pulse Telemetry](https://pulse.alacranium.com): Self-hosted, privacy-first Umami v3.5.1 + PostgreSQL 16 analytics platform powering every *.alacranium.com property without third-party trackers.
 
 ## Performance & Accessibility Re-Architectures
 
-- [AutosScan](https://autos-scan.alacranium.com): WCAG 2.1 AA re-architecture of Opinautos covering 96 vehicle makes, 2,521 models, and a zero-dependency interactive SVG fusebox and relay explorer backed by Go + Datastar SSE + singleflight.
-- [TV Azteca Re-Arch](https://azteca.alacranium.com): Server-driven OTT and 10-foot Android TV Leanback platform serving 19 live channels, 24-hour Mexico City EPG grids, and VOD without heavy client script waterfalls.
-- [Streaming Lab](https://streaming.alacranium.com): Go 1.24 + Datastar SSE experimental lab for live upstream fixture parsing, low-latency HLS proxying, and browser ClearKey MPEG-DASH playback.
-- [izzi TV Flow](https://alacranium.com/#portfolio): Local Go 1.24 + Datastar SSE re-architecture prototype parsing live Next.js RSC, Contentful JSON, and EPG payloads with honest WAF diagnostics.
+- [AutosScan](https://autos-scan.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/auto-scan-rev-eng)): WCAG 2.1 AA re-architecture of Opinautos covering 96 vehicle makes, 2,521 models, and a zero-dependency interactive SVG fusebox and relay explorer backed by Go + Datastar SSE + singleflight.
+- [TV Azteca Re-Arch](https://azteca.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/azteca-rev-eng)): Server-driven OTT and 10-foot Android TV Leanback platform serving 19 live channels, 24-hour Mexico City EPG grids, and VOD without heavy client script waterfalls.
+- [Streaming Lab](https://streaming.alacranium.com) ([GitHub](https://github.com/Azael-Tech-Training/pirlo-rev-eng)): Go 1.24 + Datastar SSE experimental lab for live upstream fixture parsing, low-latency HLS proxying, and browser ClearKey MPEG-DASH playback.
+- [izzi TV Flow](https://izzi.alacranium.com): Live Go 1.24 + Datastar SSE re-architecture parsing real-time Next.js RSC, Contentful JSON, and EPG payloads with honest WAF diagnostics.
 
 ## Machine-Readable Documentation
 

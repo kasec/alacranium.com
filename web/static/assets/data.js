@@ -16,8 +16,8 @@ export const COPY = {
     beat2Body: 'We ship focused web products across developer tooling, multiplayer games, ranch inventory, and point-of-sale systems. Every app runs on compact Go or Effect TS backends with zero bloated client bundles.',
     beat3Title: 'Legacy platforms rebuilt for speed',
     beat3Body: 'Heavy script waterfalls become sub-second server-driven interfaces with Go and Datastar SSE. From interactive vehicle fuseboxes to 10-foot Android TV live guides, each rebuild targets WCAG 2.1 AA clarity.',
-    beat4Title: 'One server powers ten services',
-    beat4Body: 'Pulumi TypeScript stacks deploy private container images onto Coolify behind Cloudflare Tunnel with zero-downtime health checks. Every live subdomain reports privacy-first analytics to our self-hosted Umami instance.',
+    beat4Title: 'One server powers eleven services',
+    beat4Body: 'Pulumi TypeScript stacks deploy container images onto Coolify behind Cloudflare Tunnel with zero-downtime health checks. Every live subdomain reports privacy-first analytics to our self-hosted Umami instance.',
     beat5Title: 'Built to ship, open to inspect',
     beat5Body: 'Explore every live application, performance re-architecture, and infrastructure layer running under alacranium.com today.',
     beat5Cta: 'Explore the portfolio',
@@ -59,6 +59,7 @@ export const COPY = {
     dialogPrev: 'Previous',
     dialogNext: 'Next',
     dialogVisit: 'Open live app',
+    dialogSource: 'GitHub',
     dialogPrototype: 'Local prototype',
     dialogCapabilities: 'Verified capabilities',
     dialogStack: 'Technology stack',
@@ -117,8 +118,8 @@ export const COPY = {
     beat2Body: 'Creamos productos web enfocados en herramientas de desarrollo, juegos multijugador, inventario ganadero y punto de venta. Cada aplicacion corre sobre Go o Effect TS sin paquetes clientes pesados.',
     beat3Title: 'Plataformas legadas reconstruidas para velocidad',
     beat3Body: 'Convertimos cascadas lentas de scripts en interfaces reactivas servidas desde el backend con Go y Datastar SSE. Desde cajas de fusibles vectoriales hasta guias de TV Android 10ft con claridad WCAG 2.1 AA.',
-    beat4Title: 'Un servidor impulsa diez servicios',
-    beat4Body: 'Stacks declarativos de Pulumi TypeScript despliegan imagenes privadas en Coolify detras de Cloudflare Tunnel con pruebas de salud sin caidas. Cada subdominio reporta analitica privada a nuestro Umami propio.',
+    beat4Title: 'Un servidor impulsa once servicios',
+    beat4Body: 'Stacks declarativos de Pulumi TypeScript despliegan contenedores en Coolify detras de Cloudflare Tunnel con pruebas de salud sin caidas. Cada subdominio reporta analitica privada a nuestro Umami propio.',
     beat5Title: 'Listo para producir, abierto para explorar',
     beat5Body: 'Recorre cada aplicacion en vivo, caso de re-arquitectura y capa de infraestructura que opera hoy bajo alacranium.com.',
     beat5Cta: 'Explorar el portafolio',
@@ -160,6 +161,7 @@ export const COPY = {
     dialogPrev: 'Anterior',
     dialogNext: 'Siguiente',
     dialogVisit: 'Abrir app en vivo',
+    dialogSource: 'GitHub',
     dialogPrototype: 'Prototipo local',
     dialogCapabilities: 'Capacidades verificadas',
     dialogStack: 'Stack tecnologico',
@@ -215,6 +217,7 @@ export const PROJECTS = [
     name: 'Designobo',
     domain: 'design.alacranium.com',
     url: 'https://design.alacranium.com',
+    repoUrl: 'https://github.com/kasec/designobo',
     stack: ['Go', 'MCP', 'SSE', 'Coolify', 'Pulumi'],
     en: {
       role: 'Real-time visual canvas for AI coding agents',
@@ -243,6 +246,7 @@ export const PROJECTS = [
     name: 'Kaiboard',
     domain: 'kaiboard.alacranium.com',
     url: 'https://kaiboard.alacranium.com',
+    repoUrl: 'https://github.com/Azael-Tech-Training/kaiboard',
     stack: ['Go', 'SSE', 'Vanilla HTML5/CSS/ES6', 'Google OAuth', 'Coolify'],
     en: {
       role: 'Local-first touch typing and article learning',
@@ -271,6 +275,7 @@ export const PROJECTS = [
     name: 'Bubble League',
     domain: 'bubble-league.alacranium.com',
     url: 'https://bubble-league.alacranium.com',
+    repoUrl: 'https://github.com/Azael-Tech-Training/bubble-league',
     stack: ['Go', 'Datastar SSE', 'CQRS', '2.5D Parallax', 'Pulumi'],
     en: {
       role: '125-cell isometric multiplayer arena game',
@@ -299,6 +304,7 @@ export const PROJECTS = [
     name: 'Ganado App',
     domain: 'ganado.alacranium.com',
     url: 'https://ganado.alacranium.com',
+    repoUrl: 'https://github.com/kasec/ganado-app',
     stack: ['Datastar SSE', 'PWA', 'Tesseract.js', 'ZXing', 'IndexedDB'],
     en: {
       role: 'Offline-first SINIIGA cattle ranch inventory',
@@ -327,6 +333,7 @@ export const PROJECTS = [
     name: 'Punto de Venta',
     domain: 'pos.alacranium.com',
     url: 'https://pos.alacranium.com',
+    repoUrl: 'https://github.com/kasec/punto-de-venta',
     stack: ['Effect TS', 'Datastar SSE', 'SQLite', 'Docker', 'Pulumi'],
     en: {
       role: 'Typed point-of-sale and inventory control',
@@ -383,6 +390,7 @@ export const PROJECTS = [
     name: 'AutosScan',
     domain: 'autos-scan.alacranium.com',
     url: 'https://autos-scan.alacranium.com',
+    repoUrl: 'https://github.com/Azael-Tech-Training/auto-scan-rev-eng',
     stack: ['Go', 'Datastar SSE', 'SVG Vector Engine', 'singleflight', 'WCAG 2.1 AA'],
     en: {
       role: 'Automotive diagnostics & interactive fusebox explorer',
@@ -411,6 +419,7 @@ export const PROJECTS = [
     name: 'TV Azteca Re-Arch',
     domain: 'azteca.alacranium.com',
     url: 'https://azteca.alacranium.com',
+    repoUrl: 'https://github.com/Azael-Tech-Training/azteca-rev-eng',
     stack: ['Go', 'Datastar SSE', 'GraphQL BFF', 'HLS', 'Android TV 10ft'],
     en: {
       role: 'Server-driven OTT & 10-foot Android TV platform',
@@ -439,6 +448,7 @@ export const PROJECTS = [
     name: 'Streaming Lab',
     domain: 'streaming.alacranium.com',
     url: 'https://streaming.alacranium.com',
+    repoUrl: 'https://github.com/Azael-Tech-Training/pirlo-rev-eng',
     stack: ['Go 1.24', 'Datastar SSE', 'HLS Proxy', 'ClearKey DASH'],
     en: {
       role: 'Live sports streaming and playback protocol lab',
@@ -465,13 +475,13 @@ export const PROJECTS = [
     id: 'izzi-tv-flow',
     category: 'rearch',
     name: 'izzi TV Flow',
-    domain: 'local / izzi-rev-eng',
-    url: '',
+    domain: 'izzi.alacranium.com',
+    url: 'https://izzi.alacranium.com',
     stack: ['Go 1.24', 'Datastar SSE', 'Multi-Format Parsers', 'singleflight'],
     en: {
       role: 'Real-time HTTP channel catalog and EPG architecture',
       summary: 'Two-step TV discovery re-architecture parsing live Next.js RSC, Contentful, and EPG payloads with honest WAF diagnostics.',
-      access: 'Local prototype in the Alacranium repository catalog (not deployed publicly).',
+      access: 'Live on izzi.alacranium.com running as a 128 MB RAM Go + Datastar SSE container on Coolify.',
       highlights: [
         'Zero static JSON dumps: fetches channel catalog and EPG live over net/http with 60s TTL cache and singleflight.',
         'Multi-format upstream parsers handling Next.js App Router RSC payloads, Contentful JSON, and EPG schedules.',
@@ -481,7 +491,7 @@ export const PROJECTS = [
     es: {
       role: 'Catalogo de canales y guia EPG por HTTP en tiempo real',
       summary: 'Re-arquitectura de dos pasos que interpreta payloads Next.js RSC, Contentful y guias EPG en vivo con diagnostico honesto de WAF.',
-      access: 'Prototipo local dentro del catalogo de repositorios de Alacranium (sin despliegue publico).',
+      access: 'Activo en izzi.alacranium.com ejecutandose en un contenedor Go + Datastar SSE de 128 MB en Coolify.',
       highlights: [
         'Cero archivos JSON estaticos: consulta catalogo y guia en vivo sobre net/http con cache TTL de 60s y singleflight.',
         'Parsers multiformato capaces de leer Next.js App Router RSC, JSON de Contentful y programacion EPG.',

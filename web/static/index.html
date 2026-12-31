@@ -147,6 +147,7 @@
               "@type": "SoftwareApplication",
               "name": "Designobo",
               "url": "https://design.alacranium.com",
+              "codeRepository": "https://github.com/kasec/designobo",
               "applicationCategory": "DeveloperApplication",
               "operatingSystem": "Web",
               "description": "Real-time visual prototype canvas controlled live by AI coding agents via native Model Context Protocol (MCP) and SSE.",
@@ -160,6 +161,7 @@
               "@type": "SoftwareApplication",
               "name": "Kaiboard",
               "url": "https://kaiboard.alacranium.com",
+              "codeRepository": "https://github.com/Azael-Tech-Training/kaiboard",
               "applicationCategory": "EducationalApplication",
               "operatingSystem": "Web",
               "description": "Local-first adaptive touch-typing trainer and article study platform packaged as a zero-dependency Go binary.",
@@ -173,6 +175,7 @@
               "@type": "SoftwareApplication",
               "name": "Bubble League",
               "url": "https://bubble-league.alacranium.com",
+              "codeRepository": "https://github.com/Azael-Tech-Training/bubble-league",
               "applicationCategory": "GameApplication",
               "operatingSystem": "Web",
               "description": "Real-time 125-cell isometric multiplayer arena built with Go, Datastar SSE CQRS, and 2.5D parallax stages.",
@@ -186,6 +189,7 @@
               "@type": "SoftwareApplication",
               "name": "Ganado App",
               "url": "https://ganado.alacranium.com",
+              "codeRepository": "https://github.com/kasec/ganado-app",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web, Android, iOS PWA",
               "description": "Offline-first Mexican SINIIGA cattle ranch inventory PWA with in-browser Tesseract.js OCR and ZXing barcode ear-tag scanning.",
@@ -199,6 +203,7 @@
               "@type": "SoftwareApplication",
               "name": "Punto de Venta",
               "url": "https://pos.alacranium.com",
+              "codeRepository": "https://github.com/kasec/punto-de-venta",
               "applicationCategory": "BusinessApplication",
               "operatingSystem": "Web",
               "description": "Typed retail point-of-sale and inventory control system built with Effect TS services, Datastar SSE, and SQLite.",
@@ -225,6 +230,7 @@
               "@type": "SoftwareApplication",
               "name": "AutosScan",
               "url": "https://autos-scan.alacranium.com",
+              "codeRepository": "https://github.com/Azael-Tech-Training/auto-scan-rev-eng",
               "applicationCategory": "UtilitiesApplication",
               "operatingSystem": "Web",
               "description": "WCAG 2.1 AA automotive diagnostics re-architecture covering 96 makes, 2,521 models, and an interactive SVG fusebox explorer.",
@@ -238,6 +244,7 @@
               "@type": "SoftwareApplication",
               "name": "TV Azteca Re-Arch",
               "url": "https://azteca.alacranium.com",
+              "codeRepository": "https://github.com/Azael-Tech-Training/azteca-rev-eng",
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "Web, Android TV",
               "description": "Server-driven OTT and 10-foot Android TV Leanback platform serving 19 live channels and 24-hour EPG grids over Datastar SSE.",
@@ -251,9 +258,23 @@
               "@type": "SoftwareApplication",
               "name": "Streaming Lab",
               "url": "https://streaming.alacranium.com",
+              "codeRepository": "https://github.com/Azael-Tech-Training/pirlo-rev-eng",
               "applicationCategory": "MultimediaApplication",
               "operatingSystem": "Web",
               "description": "Experimental Go 1.24 and Datastar SSE lab for live fixture parsing, HLS proxying, and browser ClearKey DASH playback.",
+              "creator": { "@id": "https://alacranium.com/#organization" }
+            }
+          },
+          {
+            "@type": "ListItem",
+            "position": 10,
+            "item": {
+              "@type": "SoftwareApplication",
+              "name": "izzi TV Flow",
+              "url": "https://izzi.alacranium.com",
+              "applicationCategory": "MultimediaApplication",
+              "operatingSystem": "Web",
+              "description": "Real-time Go 1.24 and Datastar SSE channel catalog and EPG guide parsing live Next.js RSC and Contentful payloads.",
               "creator": { "@id": "https://alacranium.com/#organization" }
             }
           }
@@ -440,7 +461,7 @@
             </div>
 
             <div class="story-beat beat-left" id="beat-4" data-beat="4">
-              <h2 class="beat-heading" data-i18n="beat4Title">One server powers ten services</h2>
+              <h2 class="beat-heading" data-i18n="beat4Title">One server powers eleven services</h2>
               <p class="beat-body" data-i18n="beat4Body">Pulumi TypeScript stacks deploy private container images onto Coolify behind Cloudflare Tunnel with zero-downtime health checks. Every live subdomain reports privacy-first analytics to our self-hosted Umami instance.</p>
             </div>
 
@@ -640,7 +661,7 @@
         <dl class="spec-strip">
           <div class="spec-item">
             <dt data-i18n="specLabelApps">Live subdomains</dt>
-            <dd class="tabular">9</dd>
+            <dd class="tabular">10</dd>
           </div>
           <div class="spec-item">
             <dt data-i18n="specLabelRam">RAM cap per Go app</dt>
@@ -753,7 +774,10 @@
           <button type="button" id="project-prev" class="sheet-nav-btn" data-i18n="dialogPrev">Previous</button>
           <button type="button" id="project-next" class="sheet-nav-btn" data-i18n="dialogNext">Next</button>
         </div>
-        <a id="project-dialog-link" class="primary-cta-btn sheet-launch-btn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="dialogVisit">Open live app</a>
+        <div class="sheet-action-group">
+          <a id="project-dialog-repo" class="sheet-nav-btn sheet-repo-btn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="dialogSource" hidden>GitHub</a>
+          <a id="project-dialog-link" class="primary-cta-btn sheet-launch-btn" href="#" target="_blank" rel="noopener noreferrer" data-i18n="dialogVisit">Open live app</a>
+        </div>
       </div>
     </div>
   </dialog>

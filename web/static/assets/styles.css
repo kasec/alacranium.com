@@ -1767,6 +1767,34 @@ button, [role="button"], [role="tab"], [role="radio"] {
   gap: 0.5rem;
 }
 
+.sheet-action-group {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.sheet-repo-btn {
+  text-decoration: none;
+  display: inline-flex;
+  align-items: center;
+}
+
+.sheet-repo-btn[hidden] {
+  display: none;
+}
+
+.project-footer-actions {
+  display: inline-flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem;
+}
+
+.project-repo-link {
+  color: var(--ink-secondary);
+}
+
 .sheet-nav-btn {
   padding-block: 0.55rem;
   padding-inline: 0.95rem;

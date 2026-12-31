@@ -160,9 +160,12 @@ function initRobustTelemetry() {
     try {
       const url = new URL(link.href, window.location.origin);
       if (url.origin !== window.location.origin) {
+        const source = link.id === 'project-dialog-link'
+          ? 'dialog'
+          : (link.id === 'project-dialog-repo' ? 'dialog-repo' : (link.classList.contains('project-repo-link') ? 'card-repo' : 'card'));
         trackEvent('outbound-click', {
           host: url.hostname,
-          source: link.id === 'project-dialog-link' ? 'dialog' : 'card',
+          source,
         });
       }
     } catch {
@@ -675,16 +678,30 @@ function renderProjects() {
     stackLine.title = proj.stack.join(' / ');
     footer.appendChild(stackLine);
 
-    if (proj.url) {
-      const ext = document.createElement('a');
-      ext.className = 'project-ext-link';
-      ext.href = proj.url;
-      ext.target = '_blank';
-      ext.rel = 'noopener noreferrer';
-      ext.textContent = dict.cardInspect;
-      ext.setAttribute('aria-label', `${proj.name} (${proj.domain})`);
-      ext.innerHTML = `<span>${proj.url ? dict.dialogVisit : dict.cardInspect}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>`;
-      footer.appendChild(ext);
+    if (proj.url || proj.repoUrl) {
+      const actions = document.createElement('div');
+      actions.className = 'project-footer-actions';
+      if (proj.repoUrl) {
+        const repo = document.createElement('a');
+        repo.className = 'project-ext-link project-repo-link';
+        repo.href = proj.repoUrl;
+        repo.target = '_blank';
+        repo.rel = 'noopener noreferrer';
+        repo.setAttribute('aria-label', `${proj.name} GitHub repository`);
+        repo.innerHTML = `<span>${dict.dialogSource}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>`;
+        actions.appendChild(repo);
+      }
+      if (proj.url) {
+        const ext = document.createElement('a');
+        ext.className = 'project-ext-link';
+        ext.href = proj.url;
+        ext.target = '_blank';
+        ext.rel = 'noopener noreferrer';
+        ext.setAttribute('aria-label', `${proj.name} (${proj.domain})`);
+        ext.innerHTML = `<span>${dict.dialogVisit}</span><svg viewBox="0 0 16 16" fill="none" stroke="currentColor" stroke-width="1.75" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="M5 11L11 5M6 5h5v5"/></svg>`;
+        actions.appendChild(ext);
+      }
+      footer.appendChild(actions);
     } else {
       const localHint = document.createElement('span');
       localHint.className = 'project-stack-line';
@@ -799,6 +816,18 @@ function populateProjectDialog(id) {
 
   body.append(roleP, sumP, capSec, stackSec, accessSec);
   body.scrollTop = 0;
+
+  const repoLink = document.getElementById('project-dialog-repo');
+  if (repoLink) {
+    if (proj.repoUrl) {
+      repoLink.href = proj.repoUrl;
+      repoLink.textContent = dict.dialogSource;
+      repoLink.hidden = false;
+    } else {
+      repoLink.removeAttribute('href');
+      repoLink.hidden = true;
+    }
+  }
 
   const link = document.getElementById('project-dialog-link');
   if (proj.url) {
