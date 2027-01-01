@@ -1,5 +1,6 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" fill="none">
-  <rect width="32" height="32" rx="7" fill="#10131a"/>
-  <path d="M16 5L26.5 27H21.4L16 15.2L10.6 27H5.5L16 5Z" fill="#f3f5f8"/>
-  <path d="M16 19.6L19.2 27H12.8L16 19.6Z" fill="#3b82f6"/>
+  <rect width="32" height="32" rx="4" fill="#151412"/>
+  <path d="M5 8.5L8.5 5H27V23.5L23.5 27H5V8.5Z" stroke="#f4efe6" stroke-width="1.8"/>
+  <path d="M22.2 5H27V9.8L22.2 5Z" fill="#ff5a1f"/>
+  <text x="8" y="21.5" fill="#f4efe6" font-family="Inter, -apple-system, BlinkMacSystemFont, sans-serif" font-size="13.5" font-weight="700" letter-spacing="-0.8">Al</text>
 </svg>
